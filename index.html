@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>쉼표 정원 칼삭 보드</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF6F8;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF0F4;
+      --border: #F3D6E0;
+      --text: #3E2A32;
+      --primary: #E887A6;
+      --primary-dark: #D96C8E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      padding: 4px 6px 56px;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 246, 248, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 6px 6px;
+      margin: -4px -6px 6px;
+    }
+
+    /* 반응형 타일 그리드: 모바일 2~3열 / 태블릿 4열 / 데스크톱 5~6열 */
+    .flower-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+    }
+    @media (min-width: 480px) {
+      .flower-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 768px) {
+      .flower-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .flower-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1280px) {
+      .flower-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    /* 사진 위 · 정보 아래 타일형 카드 */
+    .flower-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .flower-card.zero-owner {
+      border-color: #F2B5C4;
+      background: #FFF9FA;
+    }
+
+    /* 64~88px 넉넉한 고정 정사각형 썸네일 */
+    .thumb-wrap {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      .thumb-wrap {
+        width: 88px;
+        height: 88px;
+      }
+    }
+
+    .thumb-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      object-fit: cover;
+    }
+
+    .thumb-badge-q {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      pointer-events: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+    }
+    .btn-rose:active {
+      transform: scale(0.97);
+    }
+
+    .badge-SR {
+      background: #E0F4F7;
+      color: #1F6F7E;
+      border: 1px solid #B8E4EC;
+    }
+    .badge-SSR {
+      background: #FCE6F3;
+      color: #9C2F72;
+      border: 1px solid #F3C2DE;
+    }
+    .badge-UR {
+      background: #FFF4D6;
+      color: #9A6400;
+      border: 1px solid #F5DC93;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(62, 42, 50, 0.45);
+      backdrop-filter: blur(2px);
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .toast-bar {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: #3E2A32;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(62, 42, 50, 0.28);
+      align-items: center;
+      gap: 8px;
+      max-width: 96vw;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .toast-bar.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 고정 헤더 (검색/점수 → SR/SSR/UR → ㄱ~ㅎ) -->
+    <header>
+      <div class="flex items-center justify-between gap-1.5 mb-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[14px] font-extrabold tracking-tight text-[#D96C8E] truncate">🌸 쉼표 정원 칼삭 보드</span>
+          <span id="statusPill" class="rounded-full bg-[#FFF2E6] border border-[#F5DEC8] px-1.5 py-0.5 text-[10px] font-bold text-[#B86B22] shrink-0">로컬 저장</span>
+          <span id="statCompact" class="text-[10px] font-bold text-[#8C6D78] shrink-0 hidden sm:inline">0종 · 0명:0</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="openAddBtn" type="button" class="btn-rose rounded-md px-2 py-1 text-[11px] font-bold leading-none">
+            + 꽃
+          </button>
+          <button id="openBackupBtn" type="button" class="rounded-md border border-[#F3D6E0] bg-white px-2 py-1 text-[11px] font-bold text-[#8C4A62] leading-none">
+            백업
+          </button>
+        </div>
+      </div>
+
+      <!-- 검색 + 최소 점수 -->
+      <div class="flex items-center gap-1 mb-1">
+        <input id="searchInput" type="text" placeholder="꽃이름 검색 (예: 비단, 수국, 작약)"
+          class="flex-1 min-w-0 rounded-md border border-[#F3D6E0] bg-white px-2 py-1.5 text-[13px] leading-none text-[#3E2A32] outline-none focus:border-[#E27D9E]" />
+        <input id="minScoreInput" type="number" placeholder="최소점수"
+          class="w-[82px] rounded-md border border-[#F3D6E0] bg-white px-2 py-1.5 text-[13px] leading-none text-[#3E2A32] outline-none focus:border-[#E27D9E]" />
+      </div>
+
+      <!-- 품질 필터 -->
+      <div class="no-scrollbar flex items-center gap-1 overflow-x-auto mb-1">
+        <button type="button" class="quality-chip rounded-full border border-[#E27D9E] bg-[#E27D9E] px-2 py-1 text-[12px] font-bold leading-none text-white shrink-0" data-quality="전체">전체</button>
+        <button type="button" class="quality-chip rounded-full border border-[#F3D6E0] bg-white px-2 py-1 text-[12px] font-bold leading-none text-[#1F6F7E] shrink-0" data-quality="SR">SR</button>
+        <button type="button" class="quality-chip rounded-full border border-[#F3D6E0] bg-white px-2 py-1 text-[12px] font-bold leading-none text-[#9C2F72] shrink-0" data-quality="SSR">SSR</button>
+        <button type="button" class="quality-chip rounded-full border border-[#F3D6E0] bg-white px-2 py-1 text-[12px] font-bold leading-none text-[#9A6400] shrink-0" data-quality="UR">UR</button>
+        <button id="zeroToggleBtn" type="button" class="rounded-full border border-[#F2B5C4] bg-white px-2 py-1 text-[12px] font-bold leading-none text-[#D94E67] shrink-0">
+          0명만(칼삭대상)
+        </button>
+        <select id="sortSelect" class="ml-auto rounded-full border border-[#F3D6E0] bg-white px-2 py-1 text-[12px] font-bold leading-none text-[#5C3D48] outline-none shrink-0">
+          <option value="zeroFirst">0명 먼저</option>
+          <option value="scoreDesc">점수 높은순</option>
+          <option value="nameAsc">이름순</option>
+        </select>
+      </div>
+
+      <!-- 초성 바 -->
+      <div id="chosungBar" class="no-scrollbar flex items-center gap-[3px] overflow-x-auto"></div>
+    </header>
+
+    <!-- 타일형 꽃 목록 -->
+    <main id="flowerList" class="flower-grid"></main>
+  </div>
+
+  <!-- 꽃 추가 / 수정 모달 -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="w-full max-w-sm rounded-xl border border-[#F3D6E0] bg-white p-3.5 shadow-xl">
+      <h3 id="editModalTitle" class="text-[14px] font-extrabold text-[#D96C8E] mb-2">새 꽃 등록</h3>
+      <div class="space-y-2">
+        <div>
+          <label class="block text-[11px] font-bold text-[#8C6D78] mb-0.5">꽃 이름</label>
+          <input id="editName" type="text" placeholder="예: 불꽃놀이 비단 꿈"
+            class="w-full rounded-md border border-[#F3D6E0] px-2.5 py-1.5 text-[13px] outline-none focus:border-[#E27D9E]" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div>
+            <label class="block text-[11px] font-bold text-[#8C6D78] mb-0.5">품질</label>
+            <select id="editQuality" class="w-full rounded-md border border-[#F3D6E0] px-2.5 py-1.5 text-[13px] outline-none focus:border-[#E27D9E]">
+              <option value="SR">SR</option>
+              <option value="SSR">SSR</option>
+              <option value="UR">UR</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#8C6D78] mb-0.5">점수</label>
+            <input id="editScore" type="number" value="25"
+              class="w-full rounded-md border border-[#F3D6E0] px-2.5 py-1.5 text-[13px] outline-none focus:border-[#E27D9E]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#8C6D78] mb-0.5">이미지 URL (고정 주소/WebP 권장 · 비우면 🌷 표시)</label>
+          <input id="editImageUrl" type="text" placeholder="https://..."
+            class="w-full rounded-md border border-[#F3D6E0] px-2.5 py-1.5 text-[13px] outline-none focus:border-[#E27D9E]" />
+        </div>
+      </div>
+      <div class="mt-3 flex justify-end gap-1.5">
+        <button id="cancelEditBtn" type="button" class="rounded-md border border-[#F3D6E0] bg-[#FFF0F4] px-3 py-1.5 text-[12px] font-bold text-[#8C6D78]">취소</button>
+        <button id="saveEditBtn" type="button" class="btn-rose rounded-md px-3.5 py-1.5 text-[12px] font-bold">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 보유 길원 체크 모달 (직책·레벨 없음, 24명 닉네임) -->
+  <div id="ownersModal" class="modal-backdrop">
+    <div class="w-full max-w-sm max-h-[86vh] overflow-y-auto rounded-xl border border-[#F3D6E0] bg-white p-3 shadow-xl">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="min-w-0">
+          <h3 id="ownersModalTitle" class="text-[14px] font-extrabold text-[#D96C8E] truncate">보유 길원 체크</h3>
+          <p class="text-[10px] text-[#8C6D78]">닉네임 탭으로 보유 토글 (0명 = 칼삭대상)</p>
+        </div>
+        <button id="clearOwnersBtn" type="button" class="rounded-md bg-[#FFE9EE] px-2 py-1 text-[10px] font-bold text-[#D94E67] shrink-0">전체 해제</button>
+      </div>
+      <div id="ownersGrid" class="grid grid-cols-2 gap-1"></div>
+      <div class="mt-2.5 flex justify-end">
+        <button id="closeOwnersBtn" type="button" class="btn-rose rounded-md px-3.5 py-1.5 text-[12px] font-bold">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON 백업 / 복원 모달 -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="w-full max-w-sm rounded-xl border border-[#F3D6E0] bg-white p-3.5 shadow-xl">
+      <h3 class="text-[14px] font-extrabold text-[#D96C8E] mb-1">JSON 백업 / 복원</h3>
+      <p class="text-[10px] text-[#8C6D78] mb-2">복사·파일 저장으로 백업하거나, JSON을 붙여넣고 복원할 수 있어요.</p>
+      <div class="flex gap-1.5 mb-2">
+        <button id="copyJsonBtn" type="button" class="flex-1 rounded-md border border-[#E8C2CF] bg-[#FFF0F4] py-1.5 text-[11px] font-bold text-[#D96C8E]">JSON 복사</button>
+        <button id="downloadJsonBtn" type="button" class="flex-1 rounded-md border border-[#E8C2CF] bg-white py-1.5 text-[11px] font-bold text-[#6E4A56]">파일 저장</button>
+      </div>
+      <textarea id="backupTextarea" rows="7" placeholder='{"flowers":[...],"ownersMap":{...}}'
+        class="w-full rounded-md border border-[#F3D6E0] p-2 text-[11px] font-mono outline-none focus:border-[#E27D9E]"></textarea>
+      <p id="backupError" class="mt-1 text-[11px] font-semibold text-[#D94E67] hidden"></p>
+      <div class="mt-2.5 flex justify-end gap-1.5">
+        <button id="closeBackupBtn" type="button" class="rounded-md border border-[#F3D6E0] bg-[#FFF0F4] px-3 py-1.5 text-[12px] font-bold text-[#8C6D78]">닫기</button>
+        <button id="restoreJsonBtn" type="button" class="btn-rose rounded-md px-3.5 py-1.5 text-[12px] font-bold">복원 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제 되돌리기 토스트 (6초) -->
+  <div id="undoToast" class="toast-bar">
+    <span id="undoMessage">삭제되었습니다.</span>
+    <button id="undoActionBtn" type="button" class="rounded bg-[#FADCE6] px-2 py-0.5 text-[11px] font-extrabold text-[#3E2A32]">
+      되돌리기
+    </button>
+  </div>
+
+  <script>
+    const MEMBERS = [
+      "이루나", "진자찡", "밀레나 볼코바", "KERIa_S2", "몬테", "깜콩루비",
+      "B.coc", "우시", "샤", "엘리시아", "마린", "고졸리 노노수스",
+      "여니짱", "조이", "알피 덤프티", "애플민트", "하월령", "바스리스크 알지비",
+      "나디아", "티아모", "이우신우", "하루", "dodam", "게스트"
+    ];
+
+    const STARTER_FLOWERS = [
+      { id: "sample_1", name: "불꽃놀이 비단 꿈", quality: "UR", score: 56, imageUrl: "" },
+      { id: "sample_2", name: "달빛 수국", quality: "SSR", score: 28, imageUrl: "" },
+      { id: "sample_3", name: "로즈 작약", quality: "SSR", score: 25, imageUrl: "" },
+      { id: "sample_4", name: "들꽃 데이지", quality: "SR", score: 23, imageUrl: "" },
+      { id: "sample_5", name: "별빛 안개꽃", quality: "UR", score: 52, imageUrl: "" },
+      { id: "sample_6", name: "크리스탈 장미", quality: "UR", score: 48, imageUrl: "" },
+      { id: "sample_7", name: "프리지아 부케", quality: "SSR", score: 27, imageUrl: "" },
+      { id: "sample_8", name: "라벤더 드림", quality: "SR", score: 22, imageUrl: "" },
+      { id: "sample_9", name: "벚꽃 왈츠", quality: "UR", score: 54, imageUrl: "" }
+    ];
+
+    const STORAGE_KEYS = {
+      flowers: "comma_officer_flowers_v3",
+      owners: "comma_officer_owners_v3"
+    };
+
+    const CHOSUNG_TABS = ["전체", "ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+    const CHO_TABLE = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+    const DOUBLE_TO_BASE = { "ㄲ": "ㄱ", "ㄸ": "ㄷ", "ㅃ": "ㅂ", "ㅆ": "ㅅ", "ㅉ": "ㅈ" };
+
+    function extractChosung(name = "") {
+      const first = String(name).trim()[0];
+      if (!first) return "";
+      const code = first.charCodeAt(0) - 0xAC00;
+      if (code < 0 || code > 11171) return first.toUpperCase();
+      const raw = CHO_TABLE[Math.floor(code / 588)];
+      return DOUBLE_TO_BASE[raw] || raw;
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let flowers = [];
+    let ownersMap = {};
+    let selectedQuality = "전체";
+    let selectedChosung = "전체";
+    let zeroOnly = false;
+    let editingFlowerId = null;
+    let activeOwnersFlowerId = null;
+    let lastDeletedRecord = null;
+    let undoTimer = null;
+
+    const chosungBar = document.getElementById("chosungBar");
+    const flowerListEl = document.getElementById("flowerList");
+    const statCompactEl = document.getElementById("statCompact");
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.flowers, JSON.stringify(flowers));
+        localStorage.setItem(STORAGE_KEYS.owners, JSON.stringify(ownersMap));
+      } catch (err) {
+        console.warn("저장 실패:", err);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const rawF = localStorage.getItem(STORAGE_KEYS.flowers);
+        const rawO = localStorage.getItem(STORAGE_KEYS.owners);
+        const parsedF = rawF ? JSON.parse(rawF) : null;
+        flowers = Array.isArray(parsedF) && parsedF.length ? parsedF : [...STARTER_FLOWERS];
+        ownersMap = rawO ? JSON.parse(rawO) : {
+          sample_2: ["이루나", "진자찡"],
+          sample_3: ["밀레나 볼코바"],
+          sample_5: ["KERIa_S2", "몬테", "깜콩루비"]
+        };
+      } catch {
+        flowers = [...STARTER_FLOWERS];
+        ownersMap = {};
+      }
+      persistLocal();
+    }
+
+    CHOSUNG_TABS.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = ch;
+      btn.className = ch === "전체"
+        ? "chosung-btn min-w-[34px] h-[28px] px-1.5 rounded-md border border-[#D96C8E] bg-[#D96C8E] text-[12px] font-extrabold text-white shrink-0 leading-none"
+        : "chosung-btn min-w-[26px] h-[28px] rounded-md border border-[#F3D6E0] bg-white text-[12px] font-bold text-[#5C3D48] shrink-0 leading-none";
+      btn.addEventListener("click", () => {
+        selectedChosung = ch;
+        document.querySelectorAll(".chosung-btn").forEach((el) => {
+          const isAll = el.textContent === "전체";
+          const active = el.textContent === ch;
+          const widthCls = isAll ? "min-w-[34px] px-1.5" : "min-w-[26px]";
+          el.className = active
+            ? `chosung-btn ${widthCls} h-[28px] rounded-md border border-[#D96C8E] bg-[#D96C8E] text-[12px] font-extrabold text-white shrink-0 leading-none`
+            : `chosung-btn ${widthCls} h-[28px] rounded-md border border-[#F3D6E0] bg-white text-[12px] font-bold text-[#5C3D48] shrink-0 leading-none`;
+        });
+        render();
+      });
+      chosungBar.appendChild(btn);
+    });
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const minScore = Number(document.getElementById("minScoreInput").value) || 0;
+      const sortMode = document.getElementById("sortSelect").value;
+
+      const filtered = flowers.filter((f) => {
+        const owners = ownersMap[f.id] || [];
+        if (q && !(f.name || "").toLowerCase().includes(q)) return false;
+        if (selectedQuality !== "전체" && f.quality !== selectedQuality) return false;
+        if (selectedChosung !== "전체" && extractChosung(f.name) !== selectedChosung) return false;
+        if (minScore && (Number(f.score) || 0) < minScore) return false;
+        if (zeroOnly && owners.length > 0) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const oa = (ownersMap[a.id] || []).length;
+        const ob = (ownersMap[b.id] || []).length;
+        if (sortMode === "zeroFirst") return (oa - ob) || ((Number(b.score) || 0) - (Number(a.score) || 0));
+        if (sortMode === "scoreDesc") return (Number(b.score) || 0) - (Number(a.score) || 0);
+        return (a.name || "").localeCompare(b.name || "", "ko");
+      });
+
+      const zeroCount = flowers.filter((f) => (ownersMap[f.id] || []).length === 0).length;
+      statCompactEl.textContent = `${filtered.length}종 · 0명:${zeroCount}`;
+
+      if (!filtered.length) {
+        flowerListEl.innerHTML = `
+          <div class="col-span-full rounded-lg border border-[#F3D6E0] bg-white p-4 text-center text-[12px] text-[#8C6D78]">
+            조건에 맞는 꽃이 없어요. <span class="font-bold text-[#D96C8E]">+ 꽃</span> 버튼으로 등록하세요.
+          </div>`;
+        return;
+      }
+
+      flowerListEl.innerHTML = filtered.map((f) => {
+        const owners = ownersMap[f.id] || [];
+        const isZero = owners.length === 0;
+        const qTier = (f.quality === "SR" || f.quality === "SSR" || f.quality === "UR") ? f.quality : "SR";
+        const safeUrl = (f.imageUrl || "").trim();
+        const thumbHtml = safeUrl
+          ? `<img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(f.name)}" loading="lazy" decoding="async" class="thumb-box flower-img" />`
+          : `<div class="thumb-box">🌷</div>`;
+
+        return `
+          <article class="flower-card ${isZero ? "zero-owner" : ""}">
+            <!-- 위: 76~88px 정사각형 썸네일 -->
+            <div class="thumb-wrap" data-open-owners="${escapeHtml(f.id)}" title="보유 길원 체크">
+              ${thumbHtml}
+              <span class="thumb-badge-q rounded px-1 py-0.5 text-[9px] font-extrabold leading-none shadow-sm badge-${qTier}">${qTier}</span>
+            </div>
+
+            <!-- 아래: 정보 -->
+            <div class="w-full min-w-0 cursor-pointer" data-open-owners="${escapeHtml(f.id)}">
+              <div class="text-[12px] font-extrabold text-[#3E2A32] truncate leading-tight">${escapeHtml(f.name)}</div>
+              <div class="mt-0.5 flex items-center justify-center gap-1 text-[10px] leading-none">
+                <span class="font-bold text-[#8C6D78]">${Number(f.score) || 0}점</span>
+                <span class="rounded px-1 py-0.5 text-[9px] font-extrabold ${isZero ? "bg-[#D94E67] text-white" : "bg-[#2E8555] text-white"}">
+                  ${isZero ? "0명·칼삭" : `${owners.length}명`}
+                </span>
+              </div>
+              <div class="mt-1 text-[10px] text-[#8C6D78] truncate leading-tight">
+                ${owners.length ? escapeHtml(owners.join(", ")) : "보유 길원 없음"}
+              </div>
+            </div>
+
+            <!-- 버튼 -->
+            <div class="w-full flex items-center gap-1 mt-auto pt-0.5">
+              <button type="button" data-edit-flower="${escapeHtml(f.id)}"
+                class="flex-1 rounded-md border border-[#F3D6E0] bg-[#FFF0F4] py-1 text-[10px] font-bold leading-none text-[#8C4A62]">
+                수정
+              </button>
+              <button type="button" data-delete-flower="${escapeHtml(f.id)}"
+                class="flex-1 rounded-md border border-[#F5C0CC] bg-[#FFE9EE] py-1 text-[10px] font-extrabold leading-none text-[#D94E67]">
+                삭제
+              </button>
+            </div>
+          </article>`;
+      }).join("");
+
+      flowerListEl.querySelectorAll(".flower-img").forEach((img) => {
+        img.addEventListener("error", () => {
+          const fallback = document.createElement("div");
+          fallback.className = "thumb-box";
+          fallback.textContent = "🌷";
+          img.replaceWith(fallback);
+        });
+      });
+
+      flowerListEl.querySelectorAll("[data-open-owners]").forEach((el) => {
+        el.addEventListener("click", () => openOwnersModal(el.dataset.openOwners));
+      });
+      flowerListEl.querySelectorAll("[data-edit-flower]").forEach((el) => {
+        el.addEventListener("click", () => openEditModal(el.dataset.editFlower));
+      });
+      flowerListEl.querySelectorAll("[data-delete-flower]").forEach((el) => {
+        el.addEventListener("click", () => deleteFlower(el.dataset.deleteFlower));
+      });
+    }
+
+    const editModal = document.getElementById("editModal");
+    function openEditModal(flowerId = null) {
+      editingFlowerId = flowerId;
+      const target = flowers.find((f) => f.id === flowerId);
+      document.getElementById("editModalTitle").textContent = flowerId ? "꽃 정보 수정" : "새 꽃 등록";
+      document.getElementById("editName").value = target?.name || "";
+      document.getElementById("editQuality").value = (target?.quality === "SR" || target?.quality === "SSR" || target?.quality === "UR") ? target.quality : "SR";
+      document.getElementById("editScore").value = target?.score ?? 25;
+      document.getElementById("editImageUrl").value = target?.imageUrl || "";
+      editModal.classList.add("open");
+      document.getElementById("editName").focus();
+    }
+
+    document.getElementById("openAddBtn").addEventListener("click", () => openEditModal(null));
+    document.getElementById("cancelEditBtn").addEventListener("click", () => editModal.classList.remove("open"));
+    document.getElementById("saveEditBtn").addEventListener("click", () => {
+      const name = document.getElementById("editName").value.trim();
+      if (!name) {
+        document.getElementById("editName").focus();
+        return;
+      }
+      const payload = {
+        name,
+        quality: document.getElementById("editQuality").value,
+        score: Number(document.getElementById("editScore").value) || 0,
+        imageUrl: document.getElementById("editImageUrl").value.trim()
+      };
+      if (editingFlowerId) {
+        flowers = flowers.map((f) => f.id === editingFlowerId ? { ...f, ...payload } : f);
+      } else {
+        flowers.unshift({ id: "flower_" + Date.now(), ...payload });
+      }
+      persistLocal();
+      render();
+      editModal.classList.remove("open");
+    });
+
+    const ownersModal = document.getElementById("ownersModal");
+    function renderOwnersGrid() {
+      const flower = flowers.find((f) => f.id === activeOwnersFlowerId);
+      if (!flower) return;
+      document.getElementById("ownersModalTitle").textContent = `${flower.name} · 보유 길원`;
+      const currentSet = new Set(ownersMap[flower.id] || []);
+      const grid = document.getElementById("ownersGrid");
+      grid.innerHTML = MEMBERS.map((member) => {
+        const active = currentSet.has(member);
+        return `
+          <button type="button" data-member="${escapeHtml(member)}"
+            class="rounded-md border px-2 py-1.5 text-left text-[11px] font-bold transition ${
+              active
+                ? "border-[#D96C8E] bg-[#FFF0F4] text-[#D96C8E]"
+                : "border-[#F3D6E0] bg-white text-[#5C3D48]"
+            }">
+            ${active ? "✓ " : ""}${escapeHtml(member)}
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-member]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const member = btn.dataset.member;
+          if (currentSet.has(member)) currentSet.delete(member);
+          else currentSet.add(member);
+          ownersMap[flower.id] = [...currentSet];
+          persistLocal();
+          renderOwnersGrid();
+          render();
+        });
+      });
+    }
+
+    function openOwnersModal(flowerId) {
+      activeOwnersFlowerId = flowerId;
+      renderOwnersGrid();
+      ownersModal.classList.add("open");
+    }
+
+    document.getElementById("clearOwnersBtn").addEventListener("click", () => {
+      if (!activeOwnersFlowerId) return;
+      ownersMap[activeOwnersFlowerId] = [];
+      persistLocal();
+      renderOwnersGrid();
+      render();
+    });
+    document.getElementById("closeOwnersBtn").addEventListener("click", () => ownersModal.classList.remove("open"));
+
+    const undoToast = document.getElementById("undoToast");
+    function showToast(msg, allowUndo = false) {
+      document.getElementById("undoMessage").textContent = msg;
+      document.getElementById("undoActionBtn").style.display = allowUndo ? "inline-block" : "none";
+      undoToast.classList.add("show");
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        undoToast.classList.remove("show");
+        if (allowUndo) lastDeletedRecord = null;
+      }, allowUndo ? 6000 : 2500);
+    }
+
+    function deleteFlower(flowerId) {
+      const target = flowers.find((f) => f.id === flowerId);
+      if (!target) return;
+      lastDeletedRecord = {
+        flower: { ...target },
+        owners: [...(ownersMap[flowerId] || [])]
+      };
+      flowers = flowers.filter((f) => f.id !== flowerId);
+      delete ownersMap[flowerId];
+      persistLocal();
+      render();
+      showToast(`'${target.name}' 삭제됨`, true);
+    }
+
+    document.getElementById("undoActionBtn").addEventListener("click", () => {
+      if (!lastDeletedRecord) return;
+      const { flower, owners } = lastDeletedRecord;
+      lastDeletedRecord = null;
+      clearTimeout(undoTimer);
+      undoToast.classList.remove("show");
+      flowers.unshift(flower);
+      if (owners.length) ownersMap[flower.id] = owners;
+      persistLocal();
+      render();
+    });
+
+    const backupModal = document.getElementById("backupModal");
+    const backupTextarea = document.getElementById("backupTextarea");
+    const backupError = document.getElementById("backupError");
+
+    function getBackupJson() {
+      return JSON.stringify({ guild: "쉼표 정원", guildId: "220096", flowers, ownersMap }, null, 2);
+    }
+
+    document.getElementById("openBackupBtn").addEventListener("click", () => {
+      backupError.classList.add("hidden");
+      backupTextarea.value = getBackupJson();
+      backupModal.classList.add("open");
+    });
+    document.getElementById("closeBackupBtn").addEventListener("click", () => backupModal.classList.remove("open"));
+
+    document.getElementById("copyJsonBtn").addEventListener("click", () => {
+      backupTextarea.value = getBackupJson();
+      backupTextarea.select();
+      try { document.execCommand("copy"); } catch {}
+      showToast("JSON 복사 완료", false);
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([getBackupJson()], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "comma-garden-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("restoreJsonBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(backupTextarea.value);
+        if (!Array.isArray(parsed.flowers)) throw new Error("flowers 배열이 필요합니다.");
+        flowers = parsed.flowers.map((f, i) => ({
+          id: f.id || `restored_${Date.now()}_${i}`,
+          name: String(f.name || "이름 없음"),
+          quality: (f.quality === "SR" || f.quality === "SSR" || f.quality === "UR") ? f.quality : "SR",
+          score: Number(f.score) || 0,
+          imageUrl: String(f.imageUrl || "")
+        }));
+        ownersMap = parsed.ownersMap && typeof parsed.ownersMap === "object" ? parsed.ownersMap : {};
+        persistLocal();
+        render();
+        backupModal.classList.remove("open");
+        showToast("복원 완료", false);
+      } catch (err) {
+        backupError.textContent = `형식 오류: ${err.message}`;
+        backupError.classList.remove("hidden");
+      }
+    });
+
+    document.querySelectorAll(".quality-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        selectedQuality = chip.dataset.quality;
+        document.querySelectorAll(".quality-chip").forEach((el) => {
+          const active = el === chip;
+          const q = el.dataset.quality;
+          const textColor = q === "SR" ? "text-[#1F6F7E]" : q === "SSR" ? "text-[#9C2F72]" : q === "UR" ? "text-[#9A6400]" : "text-[#8C6D78]";
+          el.className = active
+            ? "quality-chip rounded-full border border-[#E27D9E] bg-[#E27D9E] px-2 py-1 text-[12px] font-bold leading-none text-white shrink-0"
+            : `quality-chip rounded-full border border-[#F3D6E0] bg-white px-2 py-1 text-[12px] font-bold leading-none ${textColor} shrink-0`;
+        });
+        render();
+      });
+    });
+
+    const zeroToggleBtn = document.getElementById("zeroToggleBtn");
+    zeroToggleBtn.addEventListener("click", () => {
+      zeroOnly = !zeroOnly;
+      zeroToggleBtn.className = zeroOnly
+        ? "rounded-full border border-[#D94E67] bg-[#D94E67] px-2 py-1 text-[12px] font-bold leading-none text-white shrink-0"
+        : "rounded-full border border-[#F2B5C4] bg-white px-2 py-1 text-[12px] font-bold leading-none text-[#D94E67] shrink-0";
+      render();
+    });
+
+    ["searchInput", "minScoreInput", "sortSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    loadLocalState();
+    render();
+  </script>
+</body>
+</html>
