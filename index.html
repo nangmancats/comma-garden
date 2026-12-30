@@ -3,827 +3,803 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>쉼표 정원 (COMMA GARDEN)</title>
-  <!-- Tailwind CSS CDN -->
+  <title>쉼표 정원 (COMMA GARDEN) · 길드전 꽃 리스트</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Pretendard Font CDN -->
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter & Pretendard -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-          },
-          colors: {
-            appbg: '#FCF8FA',
-            borderline: '#F2E4E9',
-            pinkmain: '#F6D5E0',
-            pinkhover: '#ECC2D1',
-            pinksoft: '#FBF1F5',
-            roseink: '#5A3D46',
-            ink: {
-              900: '#35262B',
-              600: '#6D585F',
-              400: '#9F8B92',
-            },
-          },
-          boxShadow: {
-            card: '0 2px 12px rgba(90, 61, 70, 0.04)',
-            float: '0 10px 30px rgba(90, 61, 70, 0.14)',
-          },
-        },
-      },
-    };
-  </script>
   <style>
-    body {
-      background-color: #FCF8FA;
-      color: #35262B;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    :root {
+      --accent: #F6D5E0;
+      --accent-hover: #ECC2D1;
+      --accent-deep: #B86B86;
+      --text-main: #5A3D46;
+      --text-muted: #8E6E78;
+      --bg-page: #FCF8FA;
+      --bg-card: #FFFFFF;
+      --border-soft: #F2E4E9;
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    .custom-scroll::-webkit-scrollbar {
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #F6D5E0;
-      border-radius: 999px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
+    ::-webkit-scrollbar-track {
       background: transparent;
     }
-    @keyframes modalIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    ::-webkit-scrollbar-thumb {
+      background: #E8CBD5;
+      border-radius: 999px;
     }
-    .modal-anim {
-      animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D9B0BF;
     }
-    .nav-safe {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    .grade-UR { background-color: #FDEBF1; color: #A84B6B; }
+    .grade-SSR { background-color: #FFF4E3; color: #9E6C2E; }
+    .grade-SR { background-color: #F1ECFB; color: #67519E; }
+    .grade-R { background-color: #EAF1FB; color: #47689E; }
+    .grade-N { background-color: #F4F0F2; color: #75626A; }
+
+    .modal-backdrop {
+      background-color: rgba(90, 61, 70, 0.28);
+      backdrop-filter: blur(4px);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .sync-dot-live {
+      animation: pulseSoft 2.4s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col lg:flex-row">
+<body class="min-h-screen flex flex-col lg:flex-row">
 
   <!-- ==================== DESKTOP LEFT SIDEBAR ==================== -->
-  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-borderline z-30">
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-[#F2E4E9] z-30">
     <!-- Brand -->
-    <div class="px-5 py-6 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-2xl bg-pinkmain flex items-center justify-center shrink-0">
-        <svg class="w-6 h-6 text-roseink" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 3.2c1.4 0 2.5 1.1 2.5 2.5 0 .6-.2 1.1-.5 1.5.5-.1 1-.1 1.5.1 1.3.4 2 1.8 1.5 3.1-.2.5-.6 1-1.1 1.3.5.3.9.8 1.1 1.3.4 1.3-.2 2.7-1.5 3.1-.5.2-1 .2-1.5.1.3.4.5.9.5 1.5 0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5c0-.6.2-1.1.5-1.5-.5.1-1 .1-1.5-.1-1.3-.4-2-1.8-1.5-3.1.2-.5.6-1 1.1-1.3-.5-.3-.9-.8-1.1-1.3-.4-1.3.2-2.7 1.5-3.1.5-.2 1-.2 1.5-.1-.3-.4-.5-.9-.5-1.5 0-1.4 1.1-2.5 2.5-2.5zm0 6.3a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/>
+    <div class="px-6 pt-7 pb-5 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-[#F6D5E0] flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-6 h-6 text-[#5A3D46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 2.5a3.2 3.2 0 0 1 2.7 4.9A3.2 3.2 0 0 1 19 10.5a3.2 3.2 0 0 1-2.5 3.1 3.2 3.2 0 0 1-.8 4.4 3.2 3.2 0 0 1-3.7 2 3.2 3.2 0 0 1-3.7-2 3.2 3.2 0 0 1-.8-4.4A3.2 3.2 0 0 1 5 10.5a3.2 3.2 0 0 1 4.3-3.1A3.2 3.2 0 0 1 12 2.5z"/>
         </svg>
       </div>
       <div class="min-w-0">
-        <div class="font-extrabold text-[17px] tracking-tight text-ink-900 leading-tight">쉼표 정원</div>
-        <div class="text-[10px] font-semibold tracking-widest text-ink-400 mt-0.5">COMMA GARDEN</div>
+        <div class="font-bold text-[17px] leading-tight tracking-tight text-[#5A3D46]">쉼표 정원</div>
+        <div class="text-[11px] font-medium tracking-widest text-[#8E6E78] mt-0.5">COMMA GARDEN</div>
       </div>
     </div>
 
-    <!-- Navigation -->
-    <div class="px-3 flex-1 space-y-1">
-      <div class="px-3 pb-1.5 text-[10px] font-bold tracking-wider text-ink-400">MENU</div>
-      <button data-nav="guildwar" onclick="switchView('guildwar')" class="side-nav-btn w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M12 2.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L12 15.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L12 2.5z"/>
+    <!-- Sync Status Badge -->
+    <div class="px-5 pb-4">
+      <div id="sidebarSyncBadge" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-xs font-medium text-[#8E6E78]">
+        <span id="sidebarSyncDot" class="w-2 h-2 rounded-full bg-[#B86B86] sync-dot-live"></span>
+        <span id="sidebarSyncText">연결 준비 중...</span>
+      </div>
+    </div>
+
+    <!-- Nav Label -->
+    <div class="px-6 pt-2 pb-2 text-[11px] font-semibold tracking-wider text-[#B86B86]">GARDEN</div>
+
+    <!-- Navigation Links -->
+    <nav class="px-3 flex-1 space-y-1">
+      <button onclick="switchTab('guildwar')" data-nav="guildwar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-left">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
         </svg>
         <span>길드전 꽃 리스트</span>
       </button>
-      <button data-nav="inventory" onclick="switchView('inventory')" class="side-nav-btn w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3zM8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3zM8 13c-2.7 0-5 1.3-5 3v2h10v-2c0-1.7-2.3-3-5-3zm8 0c-.4 0-.9 0-1.3.1 1.4.8 2.3 1.8 2.3 2.9v2h4v-2c0-1.7-2.3-3-5-3z"/>
+
+      <button onclick="switchTab('register')" data-nav="register" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-left">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v8M8 12h8"/>
         </svg>
-        <span>보유 꽃 관리</span>
+        <span>보유 꽃 등록하기</span>
       </button>
-      <button data-nav="flowers" onclick="switchView('flowers')" class="side-nav-btn w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+
+      <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-left">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
         </svg>
-        <span>새 꽃 등록</span>
+        <span>꽃 도감 관리</span>
       </button>
-      <button data-nav="menu" onclick="switchView('menu')" class="side-nav-btn w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
+
+      <button onclick="switchTab('members')" data-nav="members" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-left">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
-        <span>백업/메뉴</span>
+        <span>길드원 명단</span>
       </button>
-    </div>
+    </nav>
 
     <!-- Footer Note -->
-    <div class="p-4 m-3 rounded-2xl bg-pinksoft border border-borderline text-[11px] text-roseink">
-      <div class="font-bold">임원 전용 백업 대시보드</div>
-      <div class="text-ink-600 mt-0.5">모든 변경사항은 브라우저에 자동 저장됩니다.</div>
+    <div class="p-4 m-3 rounded-2xl bg-[#FCF8FA] border border-[#F2E4E9] text-[11px] leading-relaxed text-[#8E6E78]">
+      <div class="font-semibold text-[#5A3D46] mb-0.5">임원 전용 실시간 대시보드</div>
+      모든 변경 사항은 Supabase를 통해 임원진에게 즉시 동기화됩니다.
     </div>
   </aside>
 
-  <!-- ==================== MOBILE TOP HEADER ==================== -->
-  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-borderline">
-    <div class="px-4 h-14 flex items-center justify-between">
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-24 lg:pb-10">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 bg-[#FCF8FA]/90 backdrop-blur-md border-b border-[#F2E4E9] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-pinkmain flex items-center justify-center">
-          <svg class="w-5 h-5 text-roseink" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 3.2c1.4 0 2.5 1.1 2.5 2.5 0 .6-.2 1.1-.5 1.5.5-.1 1-.1 1.5.1 1.3.4 2 1.8 1.5 3.1-.2.5-.6 1-1.1 1.3.5.3.9.8 1.1 1.3.4 1.3-.2 2.7-1.5 3.1-.5.2-1 .2-1.5.1.3.4.5.9.5 1.5 0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5c0-.6.2-1.1.5-1.5-.5.1-1 .1-1.5-.1-1.3-.4-2-1.8-1.5-3.1.2-.5.6-1 1.1-1.3-.5-.3-.9-.8-1.1-1.3-.4-1.3.2-2.7 1.5-3.1.5-.2 1-.2 1.5-.1-.3-.4-.5-.9-.5-1.5 0-1.4 1.1-2.5 2.5-2.5zm0 6.3a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/>
+        <!-- Mobile Brand Icon -->
+        <div class="lg:hidden w-8 h-8 rounded-xl bg-[#F6D5E0] flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-[#5A3D46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2.5a3.2 3.2 0 0 1 2.7 4.9A3.2 3.2 0 0 1 19 10.5a3.2 3.2 0 0 1-2.5 3.1 3.2 3.2 0 0 1-.8 4.4 3.2 3.2 0 0 1-3.7 2 3.2 3.2 0 0 1-3.7-2 3.2 3.2 0 0 1-.8-4.4A3.2 3.2 0 0 1 5 10.5a3.2 3.2 0 0 1 4.3-3.1A3.2 3.2 0 0 1 12 2.5z"/>
           </svg>
         </div>
         <div>
-          <span class="font-extrabold text-[15px] text-ink-900">쉼표 정원</span>
-          <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-pinkmain text-roseink">임원용</span>
+          <h1 id="pageTitle" class="text-[17px] sm:text-lg font-bold text-[#5A3D46] leading-tight">길드전 꽃 리스트</h1>
+          <p id="mobileSyncText" class="lg:hidden text-[10px] font-medium text-[#8E6E78]">실시간 연결 확인 중...</p>
         </div>
       </div>
-      <button onclick="openFlowerModal()" class="h-8 px-3 rounded-xl bg-pinkmain hover:bg-pinkhover text-roseink text-xs font-bold transition">
-        + 새 꽃
-      </button>
-    </div>
-  </header>
 
-  <!-- ==================== MAIN CONTENT AREA ==================== -->
-  <main class="flex-1 lg:pl-64 pb-24 lg:pb-12">
-    <div class="max-w-5xl mx-auto px-4 lg:px-8 pt-5 lg:pt-7 space-y-4">
+      <div class="flex items-center gap-2">
+        <button onclick="manualRefresh()" id="refreshBtn" title="새로고침" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#F2E4E9] hover:bg-[#F6D5E0]/50 text-xs font-semibold text-[#5A3D46] transition-all cursor-pointer">
+          <svg id="refreshIcon" class="w-4 h-4 text-[#B86B86]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span class="hidden sm:inline">새로고침</span>
+        </button>
+      </div>
+    </header>
 
-      <!-- ==================== SCREEN 1: 길드전 꽃 리스트 (DEFAULT) ==================== -->
-      <section id="view-guildwar" class="view-section space-y-4">
-        <!-- Collapsible Notice Card -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card overflow-hidden">
-          <button type="button" onclick="toggleGuide()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-pinksoft/50 transition">
-            <div class="flex items-center gap-2 text-sm font-bold text-ink-900">
-              <span class="w-5 h-5 rounded-full bg-pinkmain text-roseink flex items-center justify-center text-[11px] font-extrabold">i</span>
+    <!-- Dynamic Main Area -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 space-y-4">
+
+      <!-- ==================== TAB 1: 길드전 꽃 리스트 (DEFAULT) ==================== -->
+      <section id="tab-guildwar" class="tab-panel space-y-4 animate-fade">
+        <!-- Collapsible Notice Box -->
+        <div class="bg-white rounded-2xl border border-[#F2E4E9] shadow-[0_2px_10px_rgba(90,61,70,0.03)] overflow-hidden">
+          <button onclick="toggleNotice()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#FCF8FA] transition-colors">
+            <div class="flex items-center gap-2 text-sm font-semibold text-[#5A3D46]">
+              <span class="w-5 h-5 rounded-full bg-[#F6D5E0] text-[#5A3D46] inline-flex items-center justify-center text-xs font-bold">i</span>
               <span>이용 안내</span>
             </div>
-            <svg id="guide-chevron" class="w-4 h-4 text-ink-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M6 9l6 6 6-6"/>
+            <svg id="noticeChevron" class="w-4 h-4 text-[#8E6E78] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m18 15-6-6-6 6"/>
             </svg>
           </button>
-          <div id="guide-body" class="px-5 pb-4 text-[13px] leading-relaxed text-ink-600 border-t border-borderline/60 pt-3">
-            우리 길드원이 참여하는 점수의 보유 꽃만 모아봤어요!<br />
-            길드전 임무판에 나온 꽃이 이 리스트에 있는 꽃이라면 남겨두세요.<br />
-            리스트에 없는 꽃이라면 임무판을 새로고침 해도 괜찮아요 :)
+          <div id="noticeBody" class="px-5 pb-4 pt-1 text-[13px] leading-relaxed text-[#8E6E78] border-t border-[#F2E4E9]/60">
+            <p class="mt-2">우리 길드원이 참여하는 점수의 보유 꽃만 모아봤어요!</p>
+            <p>길드전 임무판에 나온 꽃이 이 리스트에 있는 꽃이라면 남겨두세요.</p>
+            <p>리스트에 없는 꽃이라면 임무판을 새로고침 해도 괜찮아요 :)</p>
           </div>
         </div>
 
-        <!-- Guild Owned Summary Card -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-5 space-y-3">
-          <div class="flex items-baseline gap-2">
-            <span class="text-sm font-bold text-ink-900">길드 보유 꽃</span>
-            <span id="gw-summary-total" class="text-lg font-extrabold text-roseink">0종</span>
+        <!-- Guild Summary Bar -->
+        <div class="bg-white rounded-2xl border border-[#F2E4E9] p-4 sm:p-5 shadow-[0_2px_10px_rgba(90,61,70,0.03)]">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-sm font-semibold text-[#8E6E78]">길드 보유 꽃</span>
+              <span id="gwTotalCount" class="text-xl font-bold text-[#5A3D46]">0종</span>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-[#8E6E78] bg-[#FCF8FA] px-3 py-1.5 rounded-xl border border-[#F2E4E9]">
+              <input type="checkbox" id="showZeroOwnersToggle" onchange="renderGuildWar()" class="accent-[#B86B86] w-3.5 h-3.5 rounded" />
+              <span>0명 꽃도 함께 보기</span>
+            </label>
           </div>
-          <div id="gw-grade-summary" class="grid grid-cols-5 gap-2"></div>
+          <div id="gwGradeSummary" class="grid grid-cols-5 gap-2">
+            <!-- Filled by JS -->
+          </div>
         </div>
 
         <!-- Score & Chosung Filter Card -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-5 space-y-4">
+        <div class="bg-white rounded-2xl border border-[#F2E4E9] p-4 sm:p-5 shadow-[0_2px_10px_rgba(90,61,70,0.03)] space-y-4">
           <!-- Mission Score -->
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-ink-600">임무 점수</div>
-            <div id="gw-score-filters" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
+          <div>
+            <div class="text-xs font-semibold text-[#8E6E78] mb-2">임무 점수</div>
+            <div id="scoreFilterRow" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <!-- Filled by JS -->
+            </div>
           </div>
 
-          <!-- Flower Name Chosung -->
-          <div class="space-y-2 pt-1">
-            <div class="flex items-center justify-between">
-              <div id="gw-chosung-label" class="text-xs font-bold text-ink-600">꽃 이름 초성</div>
-              <button type="button" onclick="resetGwFilters()" class="text-xs font-semibold text-ink-400 hover:text-roseink transition">
+          <!-- Chosung Filter -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-[#8E6E78]">꽃 이름 초성</span>
+              <button onclick="resetGuildWarFilters()" class="text-xs font-semibold text-[#B86B86] hover:text-[#5A3D46] transition-colors">
                 초기화
               </button>
             </div>
-            <div id="gw-chosung-filters" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+            <div id="chosungFilterGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <!-- Text Search -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-[#B86B86] absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="gwSearchInput" type="text" oninput="renderGuildWar()" placeholder="꽃 이름으로 빠르게 검색하기..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-sm text-[#5A3D46] placeholder-[#B598A2] focus:outline-none focus:border-[#B86B86] focus:bg-white transition-all" />
           </div>
         </div>
 
-        <!-- Search Result Header -->
+        <!-- Results Header -->
         <div class="flex items-center justify-between px-1 pt-1">
           <div class="flex items-baseline gap-1.5">
-            <span class="text-sm font-bold text-ink-900">검색 결과</span>
-            <span id="gw-result-count" class="text-sm font-extrabold text-roseink">0종</span>
+            <span class="text-sm font-semibold text-[#8E6E78]">검색 결과</span>
+            <span id="gwResultCount" class="text-base font-bold text-[#5A3D46]">0종</span>
           </div>
-          <div id="gw-active-desc" class="text-xs font-medium text-ink-400">30점 · 전체</div>
+          <span id="gwFilterLabel" class="text-xs font-medium text-[#8E6E78]">전체 점수 · 전체</span>
         </div>
 
-        <!-- Flower Card Grid -->
-        <div id="gw-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
-        <div id="gw-empty" class="hidden bg-white rounded-2xl border border-borderline p-12 text-center shadow-card">
-          <p class="text-sm font-bold text-ink-600">해당 조건의 보유 꽃이 없습니다.</p>
-          <p class="text-xs text-ink-400 mt-1">다른 점수나 초성을 선택하거나, 임무판을 새로고침 해보세요 :)</p>
+        <!-- Flower Cards Grid -->
+        <div id="gwCardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+          <!-- Filled by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="gwEmptyState" class="hidden bg-white rounded-2xl border border-[#F2E4E9] py-14 px-6 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#F6D5E0]/50 flex items-center justify-center mb-3">
+            <svg class="w-7 h-7 text-[#B86B86]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2.5a3.2 3.2 0 0 1 2.7 4.9A3.2 3.2 0 0 1 19 10.5a3.2 3.2 0 0 1-2.5 3.1 3.2 3.2 0 0 1-.8 4.4 3.2 3.2 0 0 1-3.7 2 3.2 3.2 0 0 1-3.7-2 3.2 3.2 0 0 1-.8-4.4A3.2 3.2 0 0 1 5 10.5a3.2 3.2 0 0 1 4.3-3.1A3.2 3.2 0 0 1 12 2.5z"/>
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-[#5A3D46]">조건에 맞는 꽃이 없어요</p>
+          <p class="text-xs text-[#8E6E78] mt-1">다른 점수나 초성을 선택하거나, 꽃 도감에서 새 꽃을 등록해 주세요.</p>
+          <div class="mt-4 flex items-center justify-center gap-2">
+            <button onclick="resetGuildWarFilters()" class="px-4 py-2 rounded-xl bg-[#F6D5E0] hover:bg-[#ECC2D1] text-[#5A3D46] text-xs font-bold transition-colors">필터 초기화</button>
+            <button onclick="switchTab('catalog')" class="px-4 py-2 rounded-xl bg-white border border-[#F2E4E9] hover:bg-[#FCF8FA] text-[#5A3D46] text-xs font-semibold transition-colors">꽃 도감 관리</button>
+          </div>
         </div>
       </section>
 
-      <!-- ==================== SCREEN 2: 보유 꽃 관리 ==================== -->
-      <section id="view-inventory" class="view-section hidden space-y-4">
-        <div class="flex items-start justify-between px-0.5">
-          <div>
-            <h1 class="text-xl font-extrabold tracking-tight text-ink-900">길드원 보유 꽃 관리</h1>
-            <p class="text-xs text-ink-400 mt-0.5">육성을 완료한 꽃만 선택하여 등록해 주세요.</p>
+      <!-- ==================== TAB 2: 보유 꽃 등록하기 ==================== -->
+      <section id="tab-register" class="tab-panel hidden space-y-4 animate-fade">
+        <div class="bg-white rounded-2xl border border-[#F2E4E9] p-4 sm:p-5 shadow-[0_2px_10px_rgba(90,61,70,0.03)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-[#5A3D46]">길드원별 보유 꽃 등록</h2>
+              <p class="text-xs text-[#8E6E78] mt-0.5">길드원을 선택한 뒤 보유한 꽃을 누르면 즉시 저장됩니다.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#8E6E78] cursor-pointer">
+              <input type="checkbox" id="regShowRawToggle" onchange="renderRegisterTab()" class="accent-[#B86B86]" />
+              <span>원본 닉네임 표시</span>
+            </label>
           </div>
-          <button onclick="renderInventory()" title="새로고침" class="w-9 h-9 rounded-xl bg-white border border-borderline hover:bg-pinksoft flex items-center justify-center text-ink-600 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M4 4v5h5M20 20v-5h-5"/><path d="M20 9A8 8 0 006.3 5.3L4 9M4 15a8 8 0 0013.7 3.7L20 15"/>
-            </svg>
-          </button>
-        </div>
 
-        <!-- Member Selector Card -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-4 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <span class="text-sm font-bold text-ink-900">관리 대상 길드원</span>
-            <div class="flex items-center gap-2">
-              <select id="inv-member-select" onchange="selectMemberById(this.value)"
-                class="flex-1 sm:w-52 h-10 px-3 rounded-xl bg-white border border-borderline text-sm font-bold text-ink-900 focus:outline-none focus:border-pinkhover transition">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-[#8E6E78] mb-1.5">길드원 선택</label>
+              <select id="regMemberSelect" onchange="onSelectRegisterMember(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-sm font-semibold text-[#5A3D46] focus:outline-none focus:border-[#B86B86]">
+                <!-- Filled by JS -->
               </select>
-              <button onclick="openNicknameModal()" class="h-10 px-3 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-xs font-semibold text-ink-600 transition shrink-0">
-                닉네임 수정
+            </div>
+            <div class="flex items-end gap-2">
+              <div class="flex-1 bg-[#FCF8FA] border border-[#F2E4E9] rounded-xl px-3.5 py-2">
+                <div class="text-[11px] text-[#8E6E78]">선택 길드원 보유 / 최근 확인</div>
+                <div id="regMemberStats" class="text-xs font-bold text-[#5A3D46] mt-0.5">0종 · 기록 없음</div>
+              </div>
+              <button onclick="updateMemberLastChecked()" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-[#F6D5E0] hover:bg-[#ECC2D1] text-[#5A3D46] text-xs font-bold transition-colors">
+                확인일 업데이트
               </button>
             </div>
           </div>
-          <div class="flex items-center justify-between pt-2.5 border-t border-borderline">
-            <button onclick="navigateMember(-1)" class="h-9 px-3.5 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-xs font-semibold text-ink-600 transition">
-              ‹ 이전 길드원
-            </button>
-            <span id="inv-member-counter" class="text-xs font-bold text-ink-400">1 / 24</span>
-            <button onclick="navigateMember(1)" class="h-9 px-3.5 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-xs font-semibold text-ink-600 transition">
-              다음 길드원 ›
-            </button>
-          </div>
         </div>
 
-        <!-- Member Summary Card -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-baseline gap-1.5">
-              <span class="text-sm font-bold text-ink-900">전체 보유 꽃</span>
-              <span id="inv-owned-total" class="text-base font-extrabold text-roseink">0종</span>
+        <!-- Filter for Registration List -->
+        <div class="bg-white rounded-2xl border border-[#F2E4E9] p-4 space-y-3 shadow-[0_2px_10px_rgba(90,61,70,0.03)]">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="regSearchInput" type="text" oninput="renderRegisterFlowerGrid()" placeholder="등록할 꽃 이름 검색..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-sm text-[#5A3D46] placeholder-[#B598A2] focus:outline-none focus:border-[#B86B86]" />
+            <div class="flex gap-1.5">
+              <button onclick="setRegOwnedFilter('all')" data-regfilter="all" class="reg-filter-btn px-3 py-2 rounded-xl text-xs font-semibold border transition-colors">전체</button>
+              <button onclick="setRegOwnedFilter('owned')" data-regfilter="owned" class="reg-filter-btn px-3 py-2 rounded-xl text-xs font-semibold border transition-colors">보유만</button>
+              <button onclick="setRegOwnedFilter('unowned')" data-regfilter="unowned" class="reg-filter-btn px-3 py-2 rounded-xl text-xs font-semibold border transition-colors">미보유만</button>
             </div>
-            <span id="inv-last-updated" class="text-[11px] text-ink-400">최근 수정 · -</span>
-          </div>
-          <div id="inv-grade-summary" class="grid grid-cols-5 gap-2"></div>
-        </div>
-
-        <!-- Filter Card -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-4 space-y-3">
-          <div class="flex gap-2">
-            <div class="relative flex-1">
-              <svg class="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
-              </svg>
-              <input id="inv-search" type="text" placeholder="꽃 이름 검색" oninput="renderInventory()"
-                class="w-full h-10 pl-10 pr-3 rounded-xl bg-appbg border border-borderline text-sm placeholder:text-ink-400 focus:outline-none focus:border-pinkhover focus:bg-white transition" />
-            </div>
-            <button onclick="resetInvFilters()" class="h-10 px-3 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-xs font-semibold text-ink-600 transition shrink-0">
-              초기화
-            </button>
-          </div>
-          <div id="inv-owned-segment" class="grid grid-cols-3 gap-1.5"></div>
-          <div id="inv-grade-filters" class="grid grid-cols-6 gap-1.5"></div>
-          <div class="space-y-1.5">
-            <div id="inv-chosung-label" class="text-[11px] font-bold text-ink-400">초성 필터</div>
-            <div id="inv-chosung-filters" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
           </div>
         </div>
 
-        <!-- Batch Action Bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-0.5 pt-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="inv-result-count" class="text-xs text-ink-400 font-medium">검색 결과 0종</span>
-            <span class="text-borderline">|</span>
-            <span id="inv-selected-count" class="text-xs font-bold text-ink-900">0종 선택</span>
-            <button onclick="clearInvSelection()" class="px-2.5 py-1 rounded-lg border border-borderline bg-white hover:bg-pinksoft text-[11px] font-semibold text-ink-600 transition">초기화</button>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap justify-end">
-            <button onclick="selectAllUnownedVisible()" class="h-9 px-3 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-xs font-semibold text-ink-600 transition">
-              미보유 꽃 전체 선택
-            </button>
-            <button id="inv-unreg-btn" onclick="batchUpdateOwnership(false)" class="hidden h-9 px-3.5 rounded-xl border border-pinkhover bg-white hover:bg-pinksoft text-xs font-bold text-roseink transition">
-              보유 해제
-            </button>
-            <button id="inv-reg-btn" onclick="batchUpdateOwnership(true)" class="h-9 px-4 rounded-xl bg-pinkmain hover:bg-pinkhover text-roseink text-xs font-bold transition shadow-sm disabled:opacity-45 disabled:pointer-events-none">
-              + 등록하기
-            </button>
-          </div>
+        <!-- Toggleable Flower Grid -->
+        <div id="regFlowerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <!-- Filled by JS -->
         </div>
-
-        <!-- Inventory Flower Grid -->
-        <div id="inv-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+        <div id="regEmptyState" class="hidden bg-white rounded-2xl border border-[#F2E4E9] py-12 text-center text-sm text-[#8E6E78]">
+          표시할 꽃이 없습니다. 먼저 <button onclick="switchTab('catalog')" class="font-bold text-[#B86B86] underline">꽃 도감 관리</button>에서 꽃을 등록해 주세요.
+        </div>
       </section>
 
-      <!-- ==================== SCREEN 3: 새 꽃 등록 (꽃 데이터 관리) ==================== -->
-      <section id="view-flowers" class="view-section hidden space-y-4">
-        <div class="flex items-end justify-between px-0.5">
+      <!-- ==================== TAB 3: 꽃 도감 관리 ==================== -->
+      <section id="tab-catalog" class="tab-panel hidden space-y-4 animate-fade">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-[#F2E4E9] p-4 sm:p-5 shadow-[0_2px_10px_rgba(90,61,70,0.03)]">
           <div>
-            <h1 class="text-xl font-extrabold tracking-tight text-ink-900">새 꽃 등록 및 관리</h1>
-            <p class="text-xs text-ink-400 mt-0.5">사진을 드래그하거나 Ctrl+V / Command+V로 붙여넣어 등록하세요.</p>
+            <h2 class="text-base font-bold text-[#5A3D46]">꽃 도감 관리</h2>
+            <p class="text-xs text-[#8E6E78] mt-0.5">새 꽃을 추가하거나 등급, 임무 점수, 이미지를 수정합니다.</p>
           </div>
-          <button onclick="openFlowerModal()" class="h-9 px-4 rounded-xl bg-pinkmain hover:bg-pinkhover text-roseink text-xs font-bold transition">
-            + 새 꽃 등록
+          <button onclick="openFlowerFormModal()" class="px-4 py-2.5 rounded-xl bg-[#F6D5E0] hover:bg-[#ECC2D1] text-[#5A3D46] text-sm font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+            <span>+ 새 꽃 추가</span>
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-3.5">
-          <input id="db-search" type="text" placeholder="등록된 꽃 이름 검색" oninput="renderFlowerDB()"
-            class="w-full h-10 px-3.5 rounded-xl bg-appbg border border-borderline text-sm placeholder:text-ink-400 focus:outline-none focus:border-pinkhover focus:bg-white transition" />
+        <div class="bg-white rounded-2xl border border-[#F2E4E9] p-4 shadow-[0_2px_10px_rgba(90,61,70,0.03)]">
+          <input id="catalogSearchInput" type="text" oninput="renderCatalogTab()" placeholder="도감 내 꽃 이름 검색..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-sm text-[#5A3D46] placeholder-[#B598A2] focus:outline-none focus:border-[#B86B86]" />
         </div>
 
-        <div id="db-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="catalogList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Filled by JS -->
+        </div>
+        <div id="catalogEmptyState" class="hidden bg-white rounded-2xl border border-[#F2E4E9] py-12 text-center text-sm text-[#8E6E78]">
+          등록된 꽃이 아직 없습니다. 오른쪽 위 <strong>+ 새 꽃 추가</strong> 버튼을 눌러 시작해 보세요!
+        </div>
       </section>
 
-      <!-- ==================== SCREEN 4: 백업 / 메뉴 ==================== -->
-      <section id="view-menu" class="view-section hidden space-y-4">
-        <div class="px-0.5">
-          <h1 class="text-xl font-extrabold tracking-tight text-ink-900">백업 및 데이터 메뉴</h1>
-          <p class="text-xs text-ink-400 mt-0.5">구글시트(CSV) 내보내기·가져오기 및 길드원 확인 주기를 관리합니다.</p>
-        </div>
-
-        <!-- Summary Stats -->
-        <div class="grid grid-cols-3 gap-3">
-          <div class="bg-white rounded-2xl border border-borderline shadow-card p-4 text-center">
-            <div class="text-[11px] font-semibold text-ink-400">길드원</div>
-            <div id="menu-stat-members" class="text-xl font-extrabold text-ink-900 mt-0.5">24</div>
+      <!-- ==================== TAB 4: 길드원 명단 ==================== -->
+      <section id="tab-members" class="tab-panel hidden space-y-4 animate-fade">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-[#F2E4E9] p-4 sm:p-5 shadow-[0_2px_10px_rgba(90,61,70,0.03)]">
+          <div>
+            <h2 class="text-base font-bold text-[#5A3D46]">길드원 명단 <span id="membersCountBadge" class="text-[#B86B86] ml-1">0명</span></h2>
+            <p class="text-xs text-[#8E6E78] mt-0.5">표시 이름과 원본 닉네임을 확인하고 최근 점검일을 관리합니다.</p>
           </div>
-          <div class="bg-white rounded-2xl border border-borderline shadow-card p-4 text-center">
-            <div class="text-[11px] font-semibold text-ink-400">등록 꽃</div>
-            <div id="menu-stat-flowers" class="text-xl font-extrabold text-roseink mt-0.5">0</div>
-          </div>
-          <div class="bg-white rounded-2xl border border-borderline shadow-card p-4 text-center">
-            <div class="text-[11px] font-semibold text-ink-400">보유 기록</div>
-            <div id="menu-stat-links" class="text-xl font-extrabold text-ink-900 mt-0.5">0</div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#8E6E78] bg-[#FCF8FA] px-3 py-2 rounded-xl border border-[#F2E4E9] cursor-pointer">
+              <input type="checkbox" id="membersShowRawToggle" onchange="renderMembersTab()" class="accent-[#B86B86]" />
+              <span>원본 닉네임 보기</span>
+            </label>
+            <button onclick="openMemberFormModal()" class="px-4 py-2 rounded-xl bg-[#F6D5E0] hover:bg-[#ECC2D1] text-[#5A3D46] text-xs font-bold transition-colors">
+              + 길드원 추가
+            </button>
           </div>
         </div>
 
-        <!-- CSV Backup Tools -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-5 space-y-2.5">
-          <h2 class="text-sm font-bold text-ink-900 mb-1">구글시트 / CSV 백업</h2>
-          <button onclick="exportCSV()" class="w-full h-11 px-4 rounded-xl bg-pinkmain hover:bg-pinkhover text-roseink text-sm font-bold transition flex items-center justify-between">
-            <span>CSV 내보내기 (UTF-8 한글 호환)</span>
-            <span>↓</span>
-          </button>
-          <label class="w-full h-11 px-4 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-ink-900 text-sm font-semibold transition flex items-center justify-between cursor-pointer">
-            <span>CSV 가져오기 (병합/추가)</span>
-            <span>↑</span>
-            <input type="file" accept=".csv,text/csv" class="hidden" onchange="importCSV(event)" />
-          </label>
-          <button onclick="copyTableForSheets()" class="w-full h-11 px-4 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-ink-900 text-sm font-semibold transition flex items-center justify-between">
-            <span>구글시트용 표 복사 (붙여넣기)</span>
-            <span>복사</span>
-          </button>
-        </div>
-
-        <!-- Member 5-Day Check List -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-ink-900">길드원 5일 확인 주기 체크</h2>
-            <span class="text-[11px] text-ink-400">닉네임 클릭 시 수정</span>
-          </div>
-          <div id="menu-member-list" class="space-y-2 max-h-80 overflow-y-auto custom-scroll pr-1"></div>
-        </div>
-
-        <!-- Reset -->
-        <div class="bg-white rounded-2xl border border-borderline shadow-card p-5 space-y-2.5">
-          <h2 class="text-sm font-bold text-ink-900 mb-1">초기화 도구</h2>
-          <button onclick="resetToSampleData()" class="w-full h-10 px-4 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-ink-600 text-xs font-bold transition text-left">
-            샘플 데이터(꽃 10종 + 24명 매핑)로 복원
-          </button>
+        <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Filled by JS -->
         </div>
       </section>
-    </div>
-  </main>
+    </main>
+  </div>
 
-  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-borderline nav-safe">
+  <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#F2E4E9] z-30 pb-safe">
     <div class="grid grid-cols-4 h-16">
-      <button data-nav="guildwar" onclick="switchView('guildwar')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path d="M12 2.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L12 15.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L12 2.5z"/>
-        </svg>
+      <button onclick="switchTab('guildwar')" data-nav="guildwar" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
         <span>길드전</span>
       </button>
-      <button data-nav="inventory" onclick="switchView('inventory')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3zM8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3zM8 13c-2.7 0-5 1.3-5 3v2h10v-2c0-1.7-2.3-3-5-3zm8 0c-.4 0-.9 0-1.3.1 1.4.8 2.3 1.8 2.3 2.9v2h4v-2c0-1.7-2.3-3-5-3z"/>
-        </svg>
-        <span>보유 꽃</span>
+      <button onclick="switchTab('register')" data-nav="register" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>꽃 등록</span>
       </button>
-      <button data-nav="flowers" onclick="switchView('flowers')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
-        </svg>
-        <span>새 꽃 등록</span>
+      <button onclick="switchTab('catalog')" data-nav="catalog" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>꽃 도감</span>
       </button>
-      <button data-nav="menu" onclick="switchView('menu')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-        <span>백업/메뉴</span>
+      <button onclick="switchTab('members')" data-nav="members" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>길드원</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== MODAL: OWNERS POPUP ==================== -->
-  <div id="owners-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[2px] p-4" onclick="closeOnBackdrop(event, 'owners-modal')">
-    <div class="modal-anim bg-white w-full max-w-md rounded-3xl border border-borderline shadow-float overflow-hidden">
-      <div class="p-5 border-b border-borderline flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div id="owners-modal-img" class="w-16 h-16 rounded-2xl border border-borderline bg-appbg overflow-hidden shrink-0"></div>
+  <!-- ==================== MODAL 1: OWNER POPUP ==================== -->
+  <div id="ownerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'ownerModal')">
+    <div class="bg-white w-full max-w-md rounded-3xl border border-[#F2E4E9] shadow-xl overflow-hidden animate-fade">
+      <div class="px-5 py-4 bg-[#FCF8FA] border-b border-[#F2E4E9] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="ownerModalThumb" class="w-12 h-12 rounded-2xl overflow-hidden border border-[#F2E4E9] bg-white shrink-0"></div>
           <div class="min-w-0">
-            <div id="owners-modal-badges" class="flex items-center gap-1.5 flex-wrap mb-1"></div>
-            <h3 id="owners-modal-title" class="text-base font-extrabold text-ink-900 truncate">꽃 이름</h3>
-            <p id="owners-modal-count" class="text-xs font-bold text-roseink mt-0.5">보유 0명</p>
+            <div id="ownerModalName" class="font-bold text-base text-[#5A3D46] truncate">꽃 이름</div>
+            <div id="ownerModalMeta" class="flex items-center gap-1.5 mt-0.5 flex-wrap"></div>
           </div>
         </div>
-        <button onclick="closeModal('owners-modal')" class="w-8 h-8 rounded-full bg-appbg hover:bg-pinkmain text-ink-600 flex items-center justify-center shrink-0 transition">✕</button>
+        <button onclick="closeModal('ownerModal')" class="w-8 h-8 rounded-full hover:bg-[#F6D5E0] text-[#5A3D46] flex items-center justify-center transition-colors shrink-0">✕</button>
       </div>
-      <div class="p-5 max-h-[55vh] overflow-y-auto custom-scroll">
-        <div id="owners-modal-list" class="flex flex-wrap gap-2"></div>
-      </div>
-      <div class="px-5 py-3.5 bg-appbg border-t border-borderline flex justify-end">
-        <button onclick="closeModal('owners-modal')" class="h-9 px-5 rounded-xl bg-pinkmain hover:bg-pinkhover text-roseink text-xs font-bold transition">닫기</button>
+
+      <div class="p-5 space-y-4 max-h-[65vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <span id="ownerModalCountLabel" class="text-sm font-bold text-[#5A3D46]">보유 길드원 0명</span>
+          <label class="inline-flex items-center gap-1.5 text-xs text-[#8E6E78] cursor-pointer">
+            <input type="checkbox" id="ownerModalRawToggle" onchange="renderOwnerModalBody()" class="accent-[#B86B86]" />
+            <span>원본 닉네임</span>
+          </label>
+        </div>
+
+        <div id="ownerModalList" class="flex flex-wrap gap-2">
+          <!-- Owner pills -->
+        </div>
+
+        <!-- Quick Add Owner right from Popup -->
+        <div class="pt-3 border-t border-[#F2E4E9]">
+          <div class="text-xs font-semibold text-[#8E6E78] mb-2">보유자 빠른 추가</div>
+          <div class="flex gap-2">
+            <select id="ownerQuickAddSelect" class="flex-1 px-3 py-2 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-xs font-medium text-[#5A3D46] focus:outline-none focus:border-[#B86B86]"></select>
+            <button onclick="quickAddOwnerFromModal()" class="px-4 py-2 rounded-xl bg-[#F6D5E0] hover:bg-[#ECC2D1] text-[#5A3D46] text-xs font-bold transition-colors shrink-0">
+              추가
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ADD / EDIT FLOWER ==================== -->
-  <div id="flower-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[2px] p-4" onclick="closeOnBackdrop(event, 'flower-modal')">
-    <div class="modal-anim bg-white w-full max-w-md rounded-3xl border border-borderline shadow-float overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-borderline flex items-center justify-between shrink-0">
-        <h3 id="flower-modal-title" class="text-base font-extrabold text-ink-900">새 꽃 등록</h3>
-        <button onclick="closeModal('flower-modal')" class="w-8 h-8 rounded-full bg-appbg hover:bg-pinkmain text-ink-600 flex items-center justify-center transition">✕</button>
+  <!-- ==================== MODAL 2: FLOWER FORM (ADD/EDIT) ==================== -->
+  <div id="flowerFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'flowerFormModal')">
+    <div class="bg-white w-full max-w-md rounded-3xl border border-[#F2E4E9] shadow-xl overflow-hidden animate-fade">
+      <div class="px-5 py-4 bg-[#FCF8FA] border-b border-[#F2E4E9] flex items-center justify-between">
+        <h3 id="flowerFormTitle" class="font-bold text-base text-[#5A3D46]">새 꽃 추가</h3>
+        <button onclick="closeModal('flowerFormModal')" class="w-8 h-8 rounded-full hover:bg-[#F6D5E0] text-[#5A3D46] flex items-center justify-center">✕</button>
       </div>
-
-      <form onsubmit="saveFlower(event)" class="p-5 space-y-4 overflow-y-auto custom-scroll">
-        <input type="hidden" id="flower-id" />
-
-        <!-- Photo Upload -->
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-ink-900">꽃 사진</label>
-          <div id="dropzone"
-            ondragover="handleDragOver(event)"
-            ondragleave="handleDragLeave()"
-            ondrop="handleDrop(event)"
-            onclick="document.getElementById('flower-file-input').click()"
-            class="rounded-2xl border-2 border-dashed border-borderline bg-appbg hover:border-pinkhover p-5 text-center cursor-pointer transition">
-            <input type="file" id="flower-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleFileSelect(event)" />
-            <div id="upload-empty" class="space-y-1">
-              <div class="w-10 h-10 mx-auto rounded-full bg-white border border-borderline flex items-center justify-center text-ink-400">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/>
-                </svg>
-              </div>
-              <p class="text-xs font-semibold text-ink-600">사진을 이곳에 끌어다 놓으세요.</p>
-              <p class="text-[11px] text-ink-400">JPG · PNG · WEBP</p>
-            </div>
-            <div id="upload-preview" class="hidden space-y-2">
-              <img id="upload-preview-img" src="" alt="미리보기" class="w-28 h-28 mx-auto rounded-2xl object-cover border border-borderline" />
-              <button type="button" onclick="clearModalImage(event)" class="px-3 py-1 rounded-full bg-pinkmain text-roseink text-[11px] font-bold hover:bg-pinkhover transition">이미지 제거</button>
-            </div>
+      <form onsubmit="saveFlowerForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="flowerFormId" />
+        <div>
+          <label class="block text-xs font-semibold text-[#8E6E78] mb-1.5">꽃 이름 *</label>
+          <input id="flowerFormName" required type="text" placeholder="예: 용의 노래" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-sm text-[#5A3D46] focus:outline-none focus:border-[#B86B86]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#8E6E78] mb-1.5">등급 *</label>
+          <div id="flowerGradeButtons" class="grid grid-cols-5 gap-1.5">
+            <!-- Filled by JS -->
           </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="document.getElementById('flower-file-input').click()" class="h-9 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-xs font-semibold text-ink-600 transition">파일 선택</button>
-            <button type="button" onclick="pasteFromClipboardBtn()" class="h-9 rounded-xl border border-borderline bg-white hover:bg-pinksoft text-xs font-semibold text-ink-600 transition">붙여넣기</button>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#8E6E78] mb-1.5">임무 점수 (중복 선택 가능) *</label>
+          <div id="flowerScoreButtons" class="grid grid-cols-5 gap-1.5">
+            <!-- Filled by JS -->
           </div>
-          <p class="text-[11px] text-ink-400 text-center">복사한 사진은 Ctrl+V 또는 Command+V로 등록할 수 있습니다.</p>
         </div>
-
-        <div class="space-y-1.5">
-          <label for="flower-name" class="block text-xs font-bold text-ink-900">꽃 이름 <span class="text-roseink">*</span></label>
-          <input id="flower-name" type="text" required placeholder="꽃 이름"
-            class="w-full h-10 px-3.5 rounded-xl bg-appbg border border-borderline text-sm focus:outline-none focus:border-pinkhover focus:bg-white transition" />
+        <div>
+          <label class="block text-xs font-semibold text-[#8E6E78] mb-1.5">이미지 URL (선택)</label>
+          <input id="flowerFormImage" type="text" placeholder="https://... (비워두면 예쁜 파스텔 꽃 일러스트 표시)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-xs text-[#5A3D46] focus:outline-none focus:border-[#B86B86]" />
         </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-ink-900">등급 <span class="text-roseink">*</span></label>
-          <div id="modal-grade-btns" class="grid grid-cols-5 gap-1.5"></div>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-ink-900">점수 <span class="text-roseink">*</span> <span class="font-normal text-ink-400">(중복 선택 가능)</span></label>
-          <div id="modal-score-btns" class="grid grid-cols-4 gap-1.5"></div>
-        </div>
-
         <div class="pt-2 flex gap-2">
-          <button type="button" onclick="closeModal('flower-modal')" class="flex-1 h-11 rounded-xl border border-borderline bg-white hover:bg-appbg text-sm font-semibold text-ink-600 transition">취소</button>
-          <button type="submit" class="flex-1 h-11 rounded-xl bg-pinkmain hover:bg-pinkhover text-roseink text-sm font-bold transition">저장하기</button>
+          <button type="button" onclick="closeModal('flowerFormModal')" class="flex-1 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-xs font-semibold text-[#8E6E78]">취소</button>
+          <button type="submit" id="flowerFormSubmitBtn" class="flex-1 py-2.5 rounded-xl bg-[#F6D5E0] hover:bg-[#ECC2D1] text-xs font-bold text-[#5A3D46]">저장하기</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL: EDIT NICKNAME ==================== -->
-  <div id="nickname-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[2px] p-4" onclick="closeOnBackdrop(event, 'nickname-modal')">
-    <div class="modal-anim bg-white w-full max-w-sm rounded-3xl border border-borderline shadow-float overflow-hidden">
-      <div class="px-5 py-4 border-b border-borderline flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-ink-900">표시 닉네임 수정</h3>
-        <button onclick="closeModal('nickname-modal')" class="w-8 h-8 rounded-full bg-appbg hover:bg-pinkmain text-ink-600 flex items-center justify-center transition">✕</button>
+  <!-- ==================== MODAL 3: MEMBER FORM (ADD/EDIT) ==================== -->
+  <div id="memberFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'memberFormModal')">
+    <div class="bg-white w-full max-w-sm rounded-3xl border border-[#F2E4E9] shadow-xl overflow-hidden animate-fade">
+      <div class="px-5 py-4 bg-[#FCF8FA] border-b border-[#F2E4E9] flex items-center justify-between">
+        <h3 id="memberFormTitle" class="font-bold text-base text-[#5A3D46]">길드원 추가</h3>
+        <button onclick="closeModal('memberFormModal')" class="w-8 h-8 rounded-full hover:bg-[#F6D5E0] text-[#5A3D46] flex items-center justify-center">✕</button>
       </div>
-      <form onsubmit="saveNickname(event)" class="p-5 space-y-4">
-        <input type="hidden" id="edit-member-idx" />
-        <div class="text-xs text-ink-600 bg-appbg rounded-xl p-3 border border-borderline">
-          원본 닉네임: <span id="edit-raw-nick" class="font-bold text-ink-900"></span>
+      <form onsubmit="saveMemberForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="memberFormId" />
+        <div>
+          <label class="block text-xs font-semibold text-[#8E6E78] mb-1.5">원본 닉네임 (서버/기호 포함) *</label>
+          <input id="memberFormRaw" required type="text" placeholder="예: s22.이루나" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-sm text-[#5A3D46] focus:outline-none focus:border-[#B86B86]" />
         </div>
-        <div class="space-y-1.5">
-          <label for="edit-display-nick" class="block text-xs font-bold text-ink-900">화면 표시 이름</label>
-          <input id="edit-display-nick" type="text" required
-            class="w-full h-10 px-3.5 rounded-xl bg-appbg border border-borderline text-sm focus:outline-none focus:border-pinkhover focus:bg-white transition" />
+        <div>
+          <label class="block text-xs font-semibold text-[#8E6E78] mb-1.5">표시 이름 (깔끔한 닉네임) *</label>
+          <input id="memberFormDisplay" required type="text" placeholder="예: 이루나" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-sm text-[#5A3D46] focus:outline-none focus:border-[#B86B86]" />
         </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('nickname-modal')" class="flex-1 h-10 rounded-xl border border-borderline bg-white text-sm font-semibold text-ink-600 transition">취소</button>
-          <button type="submit" class="flex-1 h-10 rounded-xl bg-pinkmain hover:bg-pinkhover text-roseink text-sm font-bold transition">저장</button>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('memberFormModal')" class="flex-1 py-2.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-xs font-semibold text-[#8E6E78]">취소</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#F6D5E0] hover:bg-[#ECC2D1] text-xs font-bold text-[#5A3D46]">저장하기</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== TOAST ==================== -->
-  <div id="toast" class="fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div id="toast-msg" class="px-4 py-2.5 rounded-full bg-roseink text-white text-xs font-bold shadow-float whitespace-nowrap"></div>
-  </div>
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-[#5A3D46] text-white text-xs font-semibold shadow-lg transition-all"></div>
 
   <script>
-    // ==================== CONSTANTS ====================
-    const STORAGE_KEY = 'comma_garden_v3_f6d5e0';
-    const SCORES = [30, 28, 25, 23, 21, 14, 9];
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = 'https://regthlxlekwwxazdoium.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_bD3vISQ0TI9nQt-AJHgong_OE2j_RP-';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ==================== CONFIRMED 24 GUILD MEMBERS SEED ====================
+    const SEED_MEMBERS = [
+      { id: 'm_01', raw_nickname: 's22.이루나', display_name: '이루나', sort_order: 1 },
+      { id: 'm_02', raw_nickname: 's31.케리a_S2', display_name: '케리a_S2', sort_order: 2 },
+      { id: 'm_03', raw_nickname: 's35.진자찡🌸', display_name: '진자찡', sort_order: 3 },
+      { id: 'm_04', raw_nickname: 's31.몬데렐라💜', display_name: '몬데렐라', sort_order: 4 },
+      { id: 'm_05', raw_nickname: 's19.깜콩루비', display_name: '깜콩루비', sort_order: 5 },
+      { id: 'm_06', raw_nickname: 's14.밀레나 볼코바', display_name: '밀레나 볼코바', sort_order: 6 },
+      { id: 'm_07', raw_nickname: 's3.여니짱', display_name: '여니짱', sort_order: 7 },
+      { id: 'm_08', raw_nickname: 's31.나디아', display_name: '나디아', sort_order: 8 },
+      { id: 'm_09', raw_nickname: 's35.☆}B.coc{☆', display_name: 'B.coc', sort_order: 9 },
+      { id: 'm_10', raw_nickname: 's38.먕뿅', display_name: '먕뿅', sort_order: 10 },
+      { id: 'm_11', raw_nickname: 's15.고졸리 노노수스', display_name: '고졸리 노노수스', sort_order: 11 },
+      { id: 'm_12', raw_nickname: 's26.애플민트🍏', display_name: '애플민트', sort_order: 12 },
+      { id: 'm_13', raw_nickname: 's33.하루', display_name: '하루', sort_order: 13 },
+      { id: 'm_14', raw_nickname: 's4.엘리시아', display_name: '엘리시아', sort_order: 14 },
+      { id: 'm_15', raw_nickname: 's35.🩵마린🩵', display_name: '마린', sort_order: 15 },
+      { id: 'm_16', raw_nickname: 's11.이우신우', display_name: '이우신우', sort_order: 16 },
+      { id: 'm_17', raw_nickname: 's5.티아모', display_name: '티아모', sort_order: 17 },
+      { id: 'm_18', raw_nickname: 's35.알피 덤프티', display_name: '알피 덤프티', sort_order: 18 },
+      { id: 'm_19', raw_nickname: 's28.dodam', display_name: 'dodam', sort_order: 19 },
+      { id: 'm_20', raw_nickname: 's38.솜몽 ─★', display_name: '솜몽', sort_order: 20 },
+      { id: 'm_21', raw_nickname: 's25.방울이', display_name: '방울이', sort_order: 21 },
+      { id: 'm_22', raw_nickname: 's38.기다림', display_name: '기다림', sort_order: 22 },
+      { id: 'm_23', raw_nickname: 's29.꽃마리', display_name: '꽃마리', sort_order: 23 },
+      { id: 'm_24', raw_nickname: 's32.베카만 오브리', display_name: '베카만 오브리', sort_order: 24 }
+    ];
+
     const GRADES = ['UR', 'SSR', 'SR', 'R', 'N'];
-    const CHOSUNG_ALL = ['전체', 'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-    const CHOSUNG_MAP = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    const SCORES = [30, 28, 25, 23, 21];
+    const CHOSUNG_LIST = ['전체', 'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    const CHOSUNG_TABLE = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 
-    // Soft pastel grade pills (no green/mint, no neon pink)
-    const GRADE_PILL_STYLES = {
-      UR: 'bg-[#FBE6ED] text-[#8E4B60]',
-      SSR: 'bg-[#FDF3DC] text-[#9A7124]',
-      SR: 'bg-[#EFE8FB] text-[#6B4BA8]',
-      R: 'bg-[#E6F0FD] text-[#3F6EA8]',
-      N: 'bg-[#F2ECEE] text-[#6D585F]',
-    };
-
-    const CONFIRMED_MEMBERS = [
-      { raw: 's22.이루나', display: '이루나' },
-      { raw: 's31.케리a_S2', display: '케리a_S2' },
-      { raw: 's35.진자찡🌸', display: '진자찡' },
-      { raw: 's31.몬데렐라💜', display: '몬데렐라' },
-      { raw: 's19.깜콩루비', display: '깜콩루비' },
-      { raw: 's14.밀레나 볼코바', display: '밀레나 볼코바' },
-      { raw: 's3.여니짱', display: '여니짱' },
-      { raw: 's31.나디아', display: '나디아' },
-      { raw: 's35.☆}B.coc{☆', display: 'B.coc' },
-      { raw: 's38.먕뿅', display: '먕뿅' },
-      { raw: 's15.고졸리 노노수스', display: '고졸리 노노수스' },
-      { raw: 's26.애플민트🍏', display: '애플민트' },
-      { raw: 's33.하루', display: '하루' },
-      { raw: 's4.엘리시아', display: '엘리시아' },
-      { raw: 's35.🩵마린🩵', display: '마린' },
-      { raw: 's11.이우신우', display: '이우신우' },
-      { raw: 's5.티아모', display: '티아모' },
-      { raw: 's35.알피 덤프티', display: '알피 덤프티' },
-      { raw: 's28.dodam', display: 'dodam' },
-      { raw: 's38.솜몽 ─★', display: '솜몽' },
-      { raw: 's25.방울이', display: '방울이' },
-      { raw: 's38.기다림', display: '기다림' },
-      { raw: 's29.꽃마리', display: '꽃마리' },
-      { raw: 's32.베카만 오브리', display: '베카만 오브리' },
-    ];
-
-    const SAMPLE_FLOWERS = [
-      { id: 'f_1', name: '용의 노래', grade: 'UR', scores: [30], image: '', petal: '#ECC2D1', bg1: '#FCF2F6', bg2: '#F6E2EA' },
-      { id: 'f_2', name: '푸른 사슴 그림자', grade: 'UR', scores: [30], image: '', petal: '#B9CDEE', bg1: '#F3F7FD', bg2: '#E4ECF9' },
-      { id: 'f_3', name: '환상적인 크리스탈 해궁', grade: 'UR', scores: [30], image: '', petal: '#C8B8E8', bg1: '#F6F3FC', bg2: '#EBE4F7' },
-      { id: 'f_4', name: '별빛 동백', grade: 'SSR', scores: [28], image: '', petal: '#F4D29A', bg1: '#FEF8EC', bg2: '#F9EBD0' },
-      { id: 'f_5', name: '자색 글라디올러스', grade: 'SR', scores: [23], image: '', petal: '#C4A5E6', bg1: '#F8F3FC', bg2: '#EDE3F7' },
-      { id: 'f_6', name: '자색 맥문동', grade: 'SR', scores: [23], image: '', petal: '#B191DC', bg1: '#F6F2FC', bg2: '#EAE0F6' },
-      { id: 'f_7', name: '자색 수레국화', grade: 'SR', scores: [23], image: '', petal: '#CFA9E8', bg1: '#F9F3FC', bg2: '#EFE2F7' },
-      { id: 'f_8', name: '자색 앵초', grade: 'SR', scores: [23], image: '', petal: '#C998E3', bg1: '#F8F2FB', bg2: '#ECE0F4' },
-      { id: 'f_9', name: '자수정 심비디움', grade: 'SR', scores: [23], image: '', petal: '#BC8FE6', bg1: '#F7F1FC', bg2: '#EAE0F6' },
-      { id: 'f_10', name: '저녁 종의 그윽한 노래', grade: 'SR', scores: [23], image: '', petal: '#D6A4E6', bg1: '#FAF2FC', bg2: '#F0E1F5' },
-    ];
-
-    // ==================== STATE ====================
+    // ==================== APP STATE ====================
     let state = {
-      members: [],
+      activeTab: 'guildwar',
       flowers: [],
-      memberFlowers: {},
-      memberUpdatedAt: {},
-      memberLastChecked: {},
+      members: [],
+      memberFlowers: [], // { member_id, flower_id }
+      gwScore: 'all',
+      gwChosung: '전체',
+      regMemberId: null,
+      regOwnedFilter: 'all',
+      ownerModalFlowerId: null,
+      formGrade: 'UR',
+      formScores: [30],
+      noticeOpen: true,
+      realtimeChannel: null
     };
 
-    let currentView = 'guildwar';
-    let gwScore = 30; // Default 30점 matching reference
-    let gwChosung = '전체';
-    let guideOpen = true;
-
-    let currentMemberIdx = 19; // 솜몽
-    let invOwnedMode = 'all';
-    let invGrade = '전체';
-    let invChosung = '전체';
-    let invSelectedIds = new Set();
-
-    let modalImage = '';
-    let modalGrade = 'UR';
-    let modalScores = [30];
-
-    // ==================== UTILITIES ====================
-    function formatNow() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}. ${pad(d.getMonth() + 1)}. ${pad(d.getDate())}. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    // ==================== HELPERS ====================
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.backgroundColor = isError ? '#9B3B54' : '#5A3D46';
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function getChosung(text) {
-      if (!text) return '';
-      const code = text.trim().charCodeAt(0);
-      if (code >= 0xAC00 && code <= 0xD7A3) {
-        return CHOSUNG_MAP[Math.floor((code - 0xAC00) / 588)] || '';
-      }
-      return '';
+    function setSyncStatus(mode, text) {
+      const sidebarText = document.getElementById('sidebarSyncText');
+      const mobileText = document.getElementById('mobileSyncText');
+      const dot = document.getElementById('sidebarSyncDot');
+      sidebarText.textContent = text;
+      mobileText.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ' + (mode === 'live' ? 'bg-[#B86B86] sync-dot-live' : mode === 'syncing' ? 'bg-[#E3A64C] animate-ping' : 'bg-[#C95C76]');
+    }
+
+    function getChosung(str) {
+      if (!str) return '';
+      const trimmed = str.trim();
+      if (!trimmed) return '';
+      const code = trimmed.charCodeAt(0) - 44032;
+      if (code < 0 || code > 11171) return '';
+      return CHOSUNG_TABLE[Math.floor(code / 588)] || '';
     }
 
     function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    function flowerSvg(f) {
-      const petal = f.petal || '#F6D5E0';
-      const bg1 = f.bg1 || '#FCF5F8';
-      const bg2 = f.bg2 || '#F4E6EC';
-      const gid = 'g_' + f.id.replace(/[^a-zA-Z0-9]/g, '');
+    function getOwnersForFlower(flowerId) {
+      const ownerIds = new Set(state.memberFlowers.filter(r => r.flower_id === flowerId).map(r => r.member_id));
+      return state.members.filter(m => ownerIds.has(m.id));
+    }
+
+    function getFlowerPlaceholderSvg(name) {
       return `
-        <svg viewBox="0 0 120 120" class="w-full h-full">
-          <defs>
-            <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${bg1}"/>
-              <stop offset="100%" stop-color="${bg2}"/>
-            </linearGradient>
-          </defs>
-          <rect width="120" height="120" fill="url(#${gid})"/>
-          <ellipse cx="60" cy="94" rx="28" ry="7" fill="#E8D8DF" opacity="0.7"/>
-          <path d="M60 90 C60 74, 60 66, 60 56" stroke="#C5ABB4" stroke-width="4" stroke-linecap="round"/>
-          <path d="M60 78 C49 78, 41 68, 45 62 C52 64, 58 70, 60 78Z" fill="#DAC0CA"/>
-          <path d="M60 74 C71 74, 79 64, 75 58 C68 60, 62 66, 60 74Z" fill="#DAC0CA"/>
-          <circle cx="60" cy="36" r="14" fill="${petal}" opacity="0.92"/>
-          <circle cx="77" cy="49" r="13.5" fill="${petal}" opacity="0.82"/>
-          <circle cx="70" cy="68" r="13.5" fill="${petal}" opacity="0.88"/>
-          <circle cx="50" cy="68" r="13.5" fill="${petal}" opacity="0.88"/>
-          <circle cx="43" cy="49" r="13.5" fill="${petal}" opacity="0.82"/>
-          <circle cx="60" cy="53" r="10" fill="#FFFDFD" stroke="#EFE0E6" stroke-width="2"/>
-          <circle cx="60" cy="53" r="4.2" fill="#F2CA8A"/>
-        </svg>
+        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#FCF2F6] to-[#F6D5E0]/60 text-[#B86B86] p-3">
+          <svg class="w-11 h-11 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2.8" fill="#FFFFFF"/>
+            <path d="M12 3a3 3 0 0 1 2.6 4.5A3 3 0 0 1 18.8 10a3 3 0 0 1-2.2 3.2 3 3 0 0 1-.8 4.2 3 3 0 0 1-3.8 1.9 3 3 0 0 1-3.8-1.9 3 3 0 0 1-.8-4.2A3 3 0 0 1 5.2 10a3 3 0 0 1 4.2-2.5A3 3 0 0 1 12 3z"/>
+          </svg>
+        </div>
       `;
     }
 
-    function renderFlowerImage(f) {
-      if (f.image) return `<img src="${f.image}" alt="${escapeHtml(f.name)}" class="w-full h-full object-cover" />`;
-      return flowerSvg(f);
+    function renderFlowerImg(url, name) {
+      if (url && url.trim()) {
+        return `<img src="${escapeHtml(url)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML = getFlowerPlaceholderSvg('${escapeHtml(name)}')" />`;
+      }
+      return getFlowerPlaceholderSvg(name);
     }
 
-    function getOwners(flowerId) {
-      return state.members.filter(m => (state.memberFlowers[m.id] || []).includes(flowerId));
+    function formatDateShort(iso) {
+      if (!iso) return '기록 없음';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '기록 없음';
+      return `${d.getMonth() + 1}/${d.getDate()}`;
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      el.classList.remove('opacity-0', 'translate-y-2');
-      clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => el.classList.add('opacity-0', 'translate-y-2'), 2200);
-    }
+    // ==================== SUPABASE DATA LOADING & SEEDING ====================
+    async function loadAllData(showSpinner = false) {
+      if (showSpinner) {
+        setSyncStatus('syncing', '동기화 중...');
+        document.getElementById('refreshIcon').classList.add('animate-spin');
+      }
 
-    // ==================== INITIALIZATION ====================
-    function buildSampleState() {
-      const now = formatNow();
-      const todayIso = new Date().toISOString();
-      const members = CONFIRMED_MEMBERS.map((m, i) => ({
-        id: 'm_' + (i + 1),
-        raw_nickname: m.raw,
-        display_name: m.display,
-      }));
-      const flowers = SAMPLE_FLOWERS.map(f => ({ ...f, scores: [...f.scores] }));
-      const memberFlowers = {};
-      const memberUpdatedAt = {};
-      const memberLastChecked = {};
-
-      members.forEach(m => {
-        memberFlowers[m.id] = [];
-        memberUpdatedAt[m.id] = now;
-        memberLastChecked[m.id] = todayIso;
-      });
-
-      // Realistic mapping matching reference
-      memberFlowers['m_1'].push('f_1'); // 이루나 - 용의 노래 (1명)
-      ['m_3', 'm_7', 'm_13', 'm_20'].forEach(id => memberFlowers[id].push('f_2')); // 푸른 사슴 그림자 (4명)
-      memberFlowers['m_2'].push('f_3'); // 크리스탈 해궁 (1명)
-      ['m_4', 'm_9', 'm_15'].forEach(id => memberFlowers[id].push('f_4')); // 별빛 동백 (3명)
-
-      members.forEach((m, idx) => {
-        ['f_5', 'f_6', 'f_7', 'f_8', 'f_9', 'f_10'].forEach((fid, fIdx) => {
-          if ((idx + fIdx) % 3 === 0) memberFlowers[m.id].push(fid);
-        });
-      });
-
-      return { members, flowers, memberFlowers, memberUpdatedAt, memberLastChecked };
-    }
-
-    function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.members) && parsed.members.length === 24) {
-            state = parsed;
-            return;
-          }
+        const [fRes, mRes, mfRes] = await Promise.all([
+          sb.from('flowers').select('*').order('created_at', { ascending: false }),
+          sb.from('members').select('*').order('sort_order', { ascending: true }),
+          sb.from('member_flowers').select('*')
+        ]);
+
+        if (fRes.error) throw fRes.error;
+        if (mRes.error) throw mRes.error;
+        if (mfRes.error) throw mfRes.error;
+
+        state.flowers = fRes.data || [];
+        state.members = mRes.data || [];
+        state.memberFlowers = mfRes.data || [];
+
+        // Auto-seed the 24 confirmed guild members if table is empty
+        if (state.members.length === 0) {
+          setSyncStatus('syncing', '길드원 24명 초기 등록 중...');
+          const { data: seeded, error: seedErr } = await sb
+            .from('members')
+            .upsert(SEED_MEMBERS, { onConflict: 'id' })
+            .select()
+            .order('sort_order', { ascending: true });
+          if (seedErr) throw seedErr;
+          state.members = seeded || SEED_MEMBERS;
+          showToast('확정 길드원 24명이 자동 등록되었어요!');
         }
-      } catch (e) {}
-      state = buildSampleState();
-      saveState();
-    }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('저장 공간이 부족합니다. 이미지 크기를 줄여주세요.');
+        if (!state.regMemberId && state.members.length > 0) {
+          state.regMemberId = state.members[0].id;
+        }
+
+        setSyncStatus('live', '실시간 연결됨');
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error', '연결 오류');
+        showToast('데이터를 불러오지 못했어요: ' + (err.message || '오류'), true);
+      } finally {
+        document.getElementById('refreshIcon').classList.remove('animate-spin');
       }
     }
 
-    // ==================== NAVIGATION ====================
-    function switchView(name) {
-      currentView = name;
-      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
-      document.getElementById('view-' + name).classList.remove('hidden');
-
-      document.querySelectorAll('.side-nav-btn').forEach(btn => {
-        if (btn.dataset.nav === name) {
-          btn.className = 'side-nav-btn w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-sm font-bold bg-pinkmain text-roseink transition';
-        } else {
-          btn.className = 'side-nav-btn w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-ink-600 hover:bg-pinksoft transition';
-        }
-      });
-
-      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
-        if (btn.dataset.nav === name) {
-          btn.className = 'mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-roseink transition';
-        } else {
-          btn.className = 'mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-400 transition';
-        }
-      });
-
-      if (name === 'guildwar') renderGuildWar();
-      if (name === 'inventory') renderInventory();
-      if (name === 'flowers') renderFlowerDB();
-      if (name === 'menu') renderMenu();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    async function manualRefresh() {
+      await loadAllData(true);
+      showToast('최신 데이터로 새로고침 완료');
     }
 
-    // ==================== SCREEN 1: 길드전 꽃 리스트 ====================
-    function toggleGuide() {
-      guideOpen = !guideOpen;
-      document.getElementById('guide-body').classList.toggle('hidden', !guideOpen);
-      document.getElementById('guide-chevron').classList.toggle('rotate-180', guideOpen);
+    function subscribeRealtime() {
+      try {
+        if (state.realtimeChannel) {
+          sb.removeChannel(state.realtimeChannel);
+        }
+        state.realtimeChannel = sb
+          .channel('comma-garden-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'flowers' }, () => loadAllData(false))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, () => loadAllData(false))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'member_flowers' }, () => loadAllData(false))
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') setSyncStatus('live', '실시간 연결됨');
+          });
+      } catch (err) {
+        // Canvas 미리보기 등 WebSocket이 차단된 환경에서는 에러를 무시하고 기본 조회 모드로 동작
+        console.warn('실시간 WebSocket 연결이 지원되지 않는 환경입니다. 새로고침으로 동기화됩니다.', err);
+        setSyncStatus('live', '연결됨 (수동 새로고침)');
+      }
     }
 
-    function resetGwFilters() {
-      gwScore = 30;
-      gwChosung = '전체';
+    // ==================== TAB 1: 길드전 꽃 리스트 ====================
+    function toggleNotice() {
+      state.noticeOpen = !state.noticeOpen;
+      document.getElementById('noticeBody').classList.toggle('hidden', !state.noticeOpen);
+      document.getElementById('noticeChevron').style.transform = state.noticeOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function setGwScore(score) {
+      state.gwScore = score;
+      renderGuildWar();
+    }
+
+    function setGwChosung(ch) {
+      state.gwChosung = ch;
+      renderGuildWar();
+    }
+
+    function resetGuildWarFilters() {
+      state.gwScore = 'all';
+      state.gwChosung = '전체';
+      document.getElementById('gwSearchInput').value = '';
       renderGuildWar();
     }
 
     function renderGuildWar() {
-      // Guild summary card
-      document.getElementById('gw-summary-total').textContent = `${state.flowers.length}종`;
-      const counts = { UR: 0, SSR: 0, SR: 0, R: 0, N: 0 };
-      state.flowers.forEach(f => { if (counts[f.grade] !== undefined) counts[f.grade]++; });
-      document.getElementById('gw-grade-summary').innerHTML = GRADES.map(g =>
-        `<div class="py-1.5 rounded-xl text-center text-xs font-semibold ${GRADE_PILL_STYLES[g]}">${g} <strong class="ml-0.5">${counts[g]}</strong></div>`
-      ).join('');
+      const showZero = document.getElementById('showZeroOwnersToggle').checked;
+      const query = (document.getElementById('gwSearchInput').value || '').trim().toLowerCase();
 
-      // Mission score buttons
-      document.getElementById('gw-score-filters').innerHTML = SCORES.map(s => {
-        const active = gwScore === s;
-        return `<button type="button" onclick="gwScore=${s}; renderGuildWar();" class="h-10 rounded-xl text-xs font-bold border transition ${
-          active ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-        }">${s}점</button>`;
+      // Summary counts (flowers owned by >=1 member)
+      const ownedFlowerIds = new Set(state.memberFlowers.map(r => r.flower_id));
+      const ownedFlowers = state.flowers.filter(f => ownedFlowerIds.has(f.id));
+      document.getElementById('gwTotalCount').textContent = `${ownedFlowers.length}종`;
+
+      const gradeCounts = { UR: 0, SSR: 0, SR: 0, R: 0, N: 0 };
+      ownedFlowers.forEach(f => { if (gradeCounts[f.grade] !== undefined) gradeCounts[f.grade]++; });
+      document.getElementById('gwGradeSummary').innerHTML = GRADES.map(g => `
+        <div class="grade-${g} rounded-xl py-2 px-1 text-center text-xs font-bold">
+          ${g} <span class="ml-0.5">${gradeCounts[g]}</span>
+        </div>
+      `).join('');
+
+      // Score buttons
+      const scoreOptions = [{ val: 'all', label: '전체' }, ...SCORES.map(s => ({ val: s, label: `${s}점` }))];
+      document.getElementById('scoreFilterRow').innerHTML = scoreOptions.map(opt => {
+        const active = String(state.gwScore) === String(opt.val);
+        return `
+          <button onclick="setGwScore('${opt.val}')" class="py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+            active
+              ? 'bg-[#F6D5E0] border-[#B86B86] text-[#5A3D46]'
+              : 'bg-white border-[#F2E4E9] text-[#8E6E78] hover:bg-[#FCF8FA]'
+          }">${opt.label}</button>
+        `;
       }).join('');
 
-      // Chosung grid
-      document.getElementById('gw-chosung-label').textContent = gwChosung === '전체' ? '꽃 이름 초성' : `꽃 이름 초성 · ${gwChosung}`;
-      document.getElementById('gw-chosung-filters').innerHTML = CHOSUNG_ALL.map(c => {
-        const active = gwChosung === c;
-        return `<button type="button" onclick="gwChosung='${c}'; renderGuildWar();" class="h-9 rounded-lg text-xs font-bold border transition ${
-          active ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-        }">${c}</button>`;
+      // Chosung buttons
+      document.getElementById('chosungFilterGrid').innerHTML = CHOSUNG_LIST.map(ch => {
+        const active = state.gwChosung === ch;
+        return `
+          <button onclick="setGwChosung('${ch}')" class="py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+            active
+              ? 'bg-[#F6D5E0] border-[#B86B86] text-[#5A3D46]'
+              : 'bg-white border-[#F2E4E9] text-[#8E6E78] hover:bg-[#FCF8FA]'
+          }">${ch}</button>
+        `;
       }).join('');
 
       // Filter flowers
       const filtered = state.flowers.filter(f => {
-        if (!(f.scores || []).includes(gwScore)) return false;
-        if (gwChosung !== '전체' && getChosung(f.name) !== gwChosung) return false;
+        const owners = getOwnersForFlower(f.id);
+        if (!showZero && owners.length === 0) return false;
+        if (state.gwScore !== 'all') {
+          const scoreNum = Number(state.gwScore);
+          if (!Array.isArray(f.scores) || !f.scores.includes(scoreNum)) return false;
+        }
+        if (state.gwChosung !== '전체' && getChosung(f.name) !== state.gwChosung) return false;
+        if (query && !f.name.toLowerCase().includes(query)) return false;
         return true;
       });
 
-      document.getElementById('gw-result-count').textContent = `${filtered.length}종`;
-      document.getElementById('gw-active-desc').textContent = `${gwScore}점 · ${gwChosung}`;
+      document.getElementById('gwResultCount').textContent = `${filtered.length}종`;
+      document.getElementById('gwFilterLabel').textContent =
+        `${state.gwScore === 'all' ? '전체 점수' : state.gwScore + '점'} · ${state.gwChosung}`;
 
-      const grid = document.getElementById('gw-grid');
-      const empty = document.getElementById('gw-empty');
+      const grid = document.getElementById('gwCardGrid');
+      const empty = document.getElementById('gwEmptyState');
 
-      if (!filtered.length) {
+      if (filtered.length === 0) {
         grid.innerHTML = '';
         empty.classList.remove('hidden');
         return;
@@ -831,24 +807,22 @@
       empty.classList.add('hidden');
 
       grid.innerHTML = filtered.map(f => {
-        const owners = getOwners(f.id);
+        const owners = getOwnersForFlower(f.id);
+        const topScore = Array.isArray(f.scores) && f.scores.length ? Math.max(...f.scores) : null;
+        const badgeText = state.gwScore !== 'all' ? `${state.gwScore}점` : (topScore ? `${topScore}점` : '');
+
         return `
-          <div onclick="openOwnersModal('${f.id}')" class="bg-white rounded-2xl border border-borderline shadow-card hover:border-pinkhover transition overflow-hidden cursor-pointer flex flex-col">
-            <div class="p-2.5 pb-0 relative">
-              <div class="aspect-square rounded-xl overflow-hidden bg-appbg border border-borderline/60">
-                ${renderFlowerImage(f)}
-              </div>
-              <span class="absolute top-4 right-4 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm border border-borderline text-[11px] font-bold text-ink-900 shadow-sm">
-                ${gwScore}점
-              </span>
+          <div onclick="openOwnerModal('${f.id}')" class="group bg-white rounded-2xl border border-[#F2E4E9] hover:border-[#B86B86] p-3 transition-all cursor-pointer shadow-[0_2px_10px_rgba(90,61,70,0.03)] hover:shadow-[0_6px_20px_rgba(184,107,134,0.12)] flex flex-col">
+            <div class="relative aspect-square rounded-xl overflow-hidden bg-[#FCF8FA] border border-[#F2E4E9]/60 mb-3">
+              ${renderFlowerImg(f.image_url, f.name)}
+              ${badgeText ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-white/90 backdrop-blur-sm border border-[#F2E4E9] text-[11px] font-bold text-[#5A3D46] shadow-xs">${badgeText}</span>` : ''}
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg grade-${escapeHtml(f.grade)} text-[10px] font-bold">${escapeHtml(f.grade)}</span>
             </div>
-            <div class="p-3.5 text-center flex flex-col flex-1 gap-2.5">
-              <div class="text-sm font-extrabold text-ink-900 leading-snug line-clamp-2 min-h-[2.3rem] flex items-center justify-center">
-                ${escapeHtml(f.name)}
-              </div>
-              <button type="button" onclick="event.stopPropagation(); openOwnersModal('${f.id}')" class="mt-auto mx-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pinkmain hover:bg-pinkhover text-roseink text-xs font-bold transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3zM8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3zM8 13c-2.7 0-5 1.3-5 3v2h10v-2c0-1.7-2.3-3-5-3z"/>
+            <div class="text-center flex-1 flex flex-col items-center justify-between gap-2">
+              <div class="text-sm font-bold text-[#5A3D46] leading-snug line-clamp-2">${escapeHtml(f.name)}</div>
+              <button type="button" onclick="event.stopPropagation(); openOwnerModal('${f.id}')" class="w-full py-1.5 px-3 rounded-xl bg-[#FCF8FA] group-hover:bg-[#F6D5E0] border border-[#F2E4E9] text-xs font-bold text-[#5A3D46] transition-colors inline-flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-[#B86B86]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
                 </svg>
                 <span>보유 ${owners.length}명</span>
               </button>
@@ -858,469 +832,384 @@
       }).join('');
     }
 
-    function openOwnersModal(flowerId) {
-      const f = state.flowers.find(x => x.id === flowerId);
+    // ==================== OWNER POPUP MODAL ====================
+    function openOwnerModal(flowerId) {
+      state.ownerModalFlowerId = flowerId;
+      document.getElementById('ownerModal').classList.remove('hidden');
+      renderOwnerModalBody();
+    }
+
+    function renderOwnerModalBody() {
+      const f = state.flowers.find(x => x.id === state.ownerModalFlowerId);
       if (!f) return;
-      const owners = getOwners(flowerId);
+      const showRaw = document.getElementById('ownerModalRawToggle').checked;
+      const owners = getOwnersForFlower(f.id);
+      const ownerIdSet = new Set(owners.map(m => m.id));
 
-      document.getElementById('owners-modal-img').innerHTML = renderFlowerImage(f);
-      const pillClass = GRADE_PILL_STYLES[f.grade] || GRADE_PILL_STYLES.N;
-      document.getElementById('owners-modal-badges').innerHTML =
-        `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${pillClass}">${f.grade}</span>` +
-        (f.scores || []).sort((a, b) => b - a).map(s => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-pinkmain text-roseink">${s}점</span>`).join('');
-      document.getElementById('owners-modal-title').textContent = f.name;
-      document.getElementById('owners-modal-count').textContent = `보유 ${owners.length}명`;
+      document.getElementById('ownerModalThumb').innerHTML = renderFlowerImg(f.image_url, f.name);
+      document.getElementById('ownerModalName').textContent = f.name;
+      const scoresHtml = (f.scores || []).sort((a,b) => b-a).map(s => `<span class="px-1.5 py-0.5 rounded-md bg-[#FCF8FA] border border-[#F2E4E9] text-[10px] font-bold text-[#8E6E78]">${s}점</span>`).join('');
+      document.getElementById('ownerModalMeta').innerHTML = `<span class="px-2 py-0.5 rounded-md grade-${f.grade} text-[10px] font-bold">${f.grade}</span>${scoresHtml}`;
+      document.getElementById('ownerModalCountLabel').textContent = `보유 길드원 ${owners.length}명`;
 
-      const listEl = document.getElementById('owners-modal-list');
-      if (!owners.length) {
-        listEl.innerHTML = `<div class="w-full py-8 text-center text-xs font-medium text-ink-400 bg-appbg rounded-2xl border border-dashed border-borderline">보유 길드원이 없습니다.</div>`;
+      const listEl = document.getElementById('ownerModalList');
+      if (owners.length === 0) {
+        listEl.innerHTML = `<div class="w-full py-5 text-center text-xs text-[#8E6E78] bg-[#FCF8FA] rounded-xl border border-dashed border-[#F2E4E9]">아직 보유 중인 길드원이 없습니다.</div>`;
       } else {
-        listEl.innerHTML = owners.map(m =>
-          `<span class="px-3.5 py-1.5 rounded-full bg-pinksoft border border-pinkmain text-roseink text-xs font-bold">${escapeHtml(m.display_name)}</span>`
-        ).join('');
+        listEl.innerHTML = owners.map(m => `
+          <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-xl bg-[#F6D5E0]/55 border border-[#F2E4E9] text-xs font-bold text-[#5A3D46]">
+            <span>${escapeHtml(showRaw ? m.raw_nickname : m.display_name)}</span>
+            <button onclick="removeOwnerRelation('${m.id}', '${f.id}')" title="제거" class="w-4 h-4 rounded-full hover:bg-[#ECC2D1] text-[#8E6E78] hover:text-[#5A3D46] flex items-center justify-center text-[10px]">✕</button>
+          </span>
+        `).join('');
       }
-      openModal('owners-modal');
-    }
 
-    // ==================== SCREEN 2: 보유 꽃 관리 ====================
-    function selectMemberById(id) {
-      const idx = state.members.findIndex(m => m.id === id);
-      if (idx >= 0) {
-        currentMemberIdx = idx;
-        invSelectedIds.clear();
-        renderInventory();
+      const nonOwners = state.members.filter(m => !ownerIdSet.has(m.id));
+      const selectEl = document.getElementById('ownerQuickAddSelect');
+      if (nonOwners.length === 0) {
+        selectEl.innerHTML = `<option value="">모든 길드원이 보유 중입니다</option>`;
+      } else {
+        selectEl.innerHTML = nonOwners.map(m => `<option value="${m.id}">${escapeHtml(showRaw ? m.raw_nickname : m.display_name)}</option>`).join('');
       }
     }
 
-    function navigateMember(delta) {
-      currentMemberIdx = (currentMemberIdx + delta + state.members.length) % state.members.length;
-      invSelectedIds.clear();
-      renderInventory();
+    async function quickAddOwnerFromModal() {
+      const memberId = document.getElementById('ownerQuickAddSelect').value;
+      const flowerId = state.ownerModalFlowerId;
+      if (!memberId || !flowerId) return;
+      await addOwnerRelation(memberId, flowerId);
     }
 
-    function resetInvFilters() {
-      invOwnedMode = 'all';
-      invGrade = '전체';
-      invChosung = '전체';
-      document.getElementById('inv-search').value = '';
-      renderInventory();
+    async function addOwnerRelation(memberId, flowerId) {
+      const { error } = await sb.from('member_flowers').upsert({ member_id: memberId, flower_id: flowerId });
+      if (error) return showToast('추가 실패: ' + error.message, true);
+      if (!state.memberFlowers.some(r => r.member_id === memberId && r.flower_id === flowerId)) {
+        state.memberFlowers.push({ member_id: memberId, flower_id: flowerId });
+      }
+      renderAll();
+      showToast('보유자 추가 완료!');
     }
 
-    function clearInvSelection() {
-      invSelectedIds.clear();
-      renderInventory();
+    async function removeOwnerRelation(memberId, flowerId) {
+      const { error } = await sb.from('member_flowers').delete().match({ member_id: memberId, flower_id: flowerId });
+      if (error) return showToast('제거 실패: ' + error.message, true);
+      state.memberFlowers = state.memberFlowers.filter(r => !(r.member_id === memberId && r.flower_id === flowerId));
+      renderAll();
+      showToast('보유자 제거 완료');
     }
 
-    function toggleInvFlowerSelect(flowerId) {
-      if (invSelectedIds.has(flowerId)) invSelectedIds.delete(flowerId);
-      else invSelectedIds.add(flowerId);
-      renderInventory();
+    // ==================== TAB 2: 보유 꽃 등록하기 ====================
+    function onSelectRegisterMember(memberId) {
+      state.regMemberId = memberId;
+      renderRegisterTab();
     }
 
-    function getInvFilteredFlowers(ownedSet) {
-      const q = (document.getElementById('inv-search').value || '').trim().toLowerCase();
-      return state.flowers.filter(f => {
+    function setRegOwnedFilter(mode) {
+      state.regOwnedFilter = mode;
+      renderRegisterTab();
+    }
+
+    function renderRegisterTab() {
+      const showRaw = document.getElementById('regShowRawToggle').checked;
+      const select = document.getElementById('regMemberSelect');
+      select.innerHTML = state.members.map(m =>
+        `<option value="${m.id}" ${m.id === state.regMemberId ? 'selected' : ''}>${escapeHtml(showRaw ? m.raw_nickname : m.display_name)}</option>`
+      ).join('');
+
+      const activeMember = state.members.find(m => m.id === state.regMemberId);
+      const ownedCount = state.memberFlowers.filter(r => r.member_id === state.regMemberId).length;
+      document.getElementById('regMemberStats').textContent =
+        `${ownedCount}종 · 최근 확인: ${activeMember ? formatDateShort(activeMember.last_checked_at) : '기록 없음'}`;
+
+      document.querySelectorAll('.reg-filter-btn').forEach(btn => {
+        const active = btn.dataset.regfilter === state.regOwnedFilter;
+        btn.className = 'reg-filter-btn px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ' +
+          (active ? 'bg-[#F6D5E0] border-[#B86B86] text-[#5A3D46]' : 'bg-white border-[#F2E4E9] text-[#8E6E78]');
+      });
+
+      renderRegisterFlowerGrid();
+    }
+
+    function renderRegisterFlowerGrid() {
+      const query = (document.getElementById('regSearchInput').value || '').trim().toLowerCase();
+      const ownedSet = new Set(state.memberFlowers.filter(r => r.member_id === state.regMemberId).map(r => r.flower_id));
+
+      const filtered = state.flowers.filter(f => {
+        if (query && !f.name.toLowerCase().includes(query)) return false;
         const isOwned = ownedSet.has(f.id);
-        if (invOwnedMode === 'owned' && !isOwned) return false;
-        if (invOwnedMode === 'unowned' && isOwned) return false;
-        if (invGrade !== '전체' && f.grade !== invGrade) return false;
-        if (invChosung !== '전체' && getChosung(f.name) !== invChosung) return false;
-        if (q && !f.name.toLowerCase().includes(q)) return false;
+        if (state.regOwnedFilter === 'owned' && !isOwned) return false;
+        if (state.regOwnedFilter === 'unowned' && isOwned) return false;
         return true;
       });
-    }
 
-    function selectAllUnownedVisible() {
-      const member = state.members[currentMemberIdx];
-      const ownedSet = new Set(state.memberFlowers[member.id] || []);
-      const filtered = getInvFilteredFlowers(ownedSet);
-      let count = 0;
-      filtered.forEach(f => {
-        if (!ownedSet.has(f.id)) { invSelectedIds.add(f.id); count++; }
-      });
-      renderInventory();
-      showToast(count ? `미보유 꽃 ${count}종 선택됨` : '선택할 미보유 꽃이 없습니다.');
-    }
+      const grid = document.getElementById('regFlowerGrid');
+      const empty = document.getElementById('regEmptyState');
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
 
-    function batchUpdateOwnership(addMode) {
-      if (!invSelectedIds.size) return;
-      const member = state.members[currentMemberIdx];
-      const current = new Set(state.memberFlowers[member.id] || []);
-      invSelectedIds.forEach(fid => {
-        if (addMode) current.add(fid);
-        else current.delete(fid);
-      });
-      state.memberFlowers[member.id] = Array.from(current);
-      state.memberUpdatedAt[member.id] = formatNow();
-      invSelectedIds.clear();
-      saveState();
-      renderInventory();
-      showToast(addMode ? `${member.display_name}님 보유 꽃 등록 완료` : `${member.display_name}님 보유 해제 완료`);
-    }
-
-    function renderInventory() {
-      const member = state.members[currentMemberIdx];
-      const ownedSet = new Set(state.memberFlowers[member.id] || []);
-
-      document.getElementById('inv-member-select').innerHTML = state.members.map((m, i) =>
-        `<option value="${m.id}" ${i === currentMemberIdx ? 'selected' : ''}>${escapeHtml(m.display_name)}</option>`
-      ).join('');
-      document.getElementById('inv-member-counter').textContent = `${currentMemberIdx + 1} / ${state.members.length}`;
-      document.getElementById('inv-owned-total').textContent = `${ownedSet.size}종`;
-      document.getElementById('inv-last-updated').textContent = `최근 수정 · ${state.memberUpdatedAt[member.id] || '-'}`;
-
-      const counts = { UR: 0, SSR: 0, SR: 0, R: 0, N: 0 };
-      state.flowers.forEach(f => { if (ownedSet.has(f.id) && counts[f.grade] !== undefined) counts[f.grade]++; });
-      document.getElementById('inv-grade-summary').innerHTML = GRADES.map(g =>
-        `<div class="py-1.5 rounded-xl text-center text-[11px] font-semibold ${GRADE_PILL_STYLES[g]}">${g} <strong class="ml-0.5">${counts[g]}</strong></div>`
-      ).join('');
-
-      const segItems = [{ key: 'all', label: '전체 꽃' }, { key: 'owned', label: '보유 꽃' }, { key: 'unowned', label: '미보유 꽃' }];
-      document.getElementById('inv-owned-segment').innerHTML = segItems.map(s => {
-        const active = invOwnedMode === s.key;
-        return `<button onclick="invOwnedMode='${s.key}'; renderInventory();" class="h-9 rounded-xl text-xs font-bold border transition ${
-          active ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-        }">${s.label}</button>`;
-      }).join('');
-
-      document.getElementById('inv-grade-filters').innerHTML = ['전체', ...GRADES].map(g => {
-        const active = invGrade === g;
-        return `<button onclick="invGrade='${g}'; renderInventory();" class="h-9 rounded-xl text-xs font-bold border transition ${
-          active ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-        }">${g}</button>`;
-      }).join('');
-
-      document.getElementById('inv-chosung-label').textContent = invChosung === '전체' ? '초성 필터' : `초성 필터 · ${invChosung}`;
-      document.getElementById('inv-chosung-filters').innerHTML = CHOSUNG_ALL.map(c => {
-        const active = invChosung === c;
-        return `<button onclick="invChosung='${c}'; renderInventory();" class="h-8 rounded-lg text-xs font-bold border transition ${
-          active ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-        }">${c}</button>`;
-      }).join('');
-
-      const filtered = getInvFilteredFlowers(ownedSet);
-      document.getElementById('inv-result-count').textContent = `검색 결과 ${filtered.length}종`;
-      document.getElementById('inv-selected-count').textContent = `${invSelectedIds.size}종 선택`;
-
-      const hasOwnedSelected = Array.from(invSelectedIds).some(id => ownedSet.has(id));
-      document.getElementById('inv-reg-btn').disabled = invSelectedIds.size === 0;
-      document.getElementById('inv-unreg-btn').classList.toggle('hidden', !hasOwnedSelected);
-
-      document.getElementById('inv-grid').innerHTML = filtered.map(f => {
+      grid.innerHTML = filtered.map(f => {
         const isOwned = ownedSet.has(f.id);
-        const isSelected = invSelectedIds.has(f.id);
-        const pillClass = GRADE_PILL_STYLES[f.grade] || GRADE_PILL_STYLES.N;
-        const scoreText = (f.scores || []).sort((a, b) => b - a).map(s => `${s}점`).join('·');
         return `
-          <div class="bg-white rounded-2xl border transition overflow-hidden flex flex-col shadow-card ${
-            isSelected ? 'border-pinkhover ring-2 ring-pinkmain' : 'border-borderline'
+          <button type="button" onclick="toggleMemberFlower('${f.id}')" class="text-left rounded-2xl p-2.5 border transition-all flex flex-col gap-2 cursor-pointer ${
+            isOwned
+              ? 'bg-[#F6D5E0]/35 border-[#B86B86] shadow-xs'
+              : 'bg-white border-[#F2E4E9] hover:border-[#ECC2D1]'
           }">
-            <div class="p-2.5 pb-0">
-              <div onclick="toggleInvFlowerSelect('${f.id}')" class="aspect-square rounded-xl overflow-hidden bg-appbg border border-borderline/60 cursor-pointer">
-                ${renderFlowerImage(f)}
-              </div>
+            <div class="relative aspect-square w-full rounded-xl overflow-hidden bg-[#FCF8FA]">
+              ${renderFlowerImg(f.image_url, f.name)}
+              <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md grade-${f.grade} text-[10px] font-bold">${f.grade}</span>
+              <span class="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                isOwned ? 'bg-[#B86B86] text-white' : 'bg-white/90 border border-[#F2E4E9] text-[#B598A2]'
+              }">${isOwned ? '✓' : '+'}</span>
             </div>
-            <div class="p-3 flex flex-col flex-1 gap-1.5">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${pillClass}">${f.grade}</span>
-                <span class="text-xs font-bold text-ink-900">${scoreText}</span>
-              </div>
-              <div class="text-[13px] font-bold text-ink-900 leading-snug line-clamp-2 min-h-[2.2rem]">${escapeHtml(f.name)}</div>
-              <div class="text-[11px] font-semibold text-center ${isOwned ? 'text-roseink' : 'text-ink-400'}">${isOwned ? '보유' : '미보유'}</div>
-              <button type="button" onclick="toggleInvFlowerSelect('${f.id}')" class="mt-auto w-full h-9 rounded-xl text-xs font-bold border transition ${
-                isSelected ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-              }">
-                ${isSelected ? '✓ 선택됨' : '+ 선택하기'}
-              </button>
+            <div class="px-0.5">
+              <div class="text-xs font-bold text-[#5A3D46] truncate">${escapeHtml(f.name)}</div>
+              <div class="text-[10px] font-medium text-[#8E6E78] mt-0.5">${(f.scores || []).sort((a,b)=>b-a).map(s => s + '점').join(' · ')}</div>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
     }
 
-    // ==================== SCREEN 3: FLOWER DB & MODAL ====================
-    function renderFlowerDB() {
-      const q = (document.getElementById('db-search').value || '').trim().toLowerCase();
-      const list = state.flowers.filter(f => !q || f.name.toLowerCase().includes(q));
-      const wrap = document.getElementById('db-list');
-      wrap.innerHTML = list.map(f => {
-        const ownersCount = getOwners(f.id).length;
-        const pillClass = GRADE_PILL_STYLES[f.grade] || GRADE_PILL_STYLES.N;
+    async function toggleMemberFlower(flowerId) {
+      const memberId = state.regMemberId;
+      if (!memberId) return;
+      const exists = state.memberFlowers.some(r => r.member_id === memberId && r.flower_id === flowerId);
+      if (exists) {
+        await removeOwnerRelation(memberId, flowerId);
+      } else {
+        await addOwnerRelation(memberId, flowerId);
+      }
+    }
+
+    async function updateMemberLastChecked() {
+      const memberId = state.regMemberId;
+      if (!memberId) return;
+      const nowIso = new Date().toISOString();
+      const { error } = await sb.from('members').update({ last_checked_at: nowIso }).eq('id', memberId);
+      if (error) return showToast('업데이트 실패: ' + error.message, true);
+      const m = state.members.find(x => x.id === memberId);
+      if (m) m.last_checked_at = nowIso;
+      renderRegisterTab();
+      showToast('최근 확인일이 오늘로 업데이트되었어요!');
+    }
+
+    // ==================== TAB 3: 꽃 도감 관리 ====================
+    function renderCatalogTab() {
+      const query = (document.getElementById('catalogSearchInput').value || '').trim().toLowerCase();
+      const filtered = state.flowers.filter(f => !query || f.name.toLowerCase().includes(query));
+      const list = document.getElementById('catalogList');
+      const empty = document.getElementById('catalogEmptyState');
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = filtered.map(f => {
+        const ownersCount = getOwnersForFlower(f.id).length;
         return `
-          <div class="bg-white rounded-2xl border border-borderline shadow-card p-3 flex items-center gap-3">
-            <div class="w-16 h-16 rounded-xl overflow-hidden bg-appbg border border-borderline shrink-0">${renderFlowerImage(f)}</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${pillClass}">${f.grade}</span>
-                ${(f.scores || []).sort((a, b) => b - a).map(s => `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-pinkmain text-roseink">${s}점</span>`).join('')}
-              </div>
-              <div class="text-sm font-bold text-ink-900 truncate">${escapeHtml(f.name)}</div>
-              <div class="text-[11px] text-ink-400 mt-0.5">보유 ${ownersCount}명</div>
+          <div class="bg-white rounded-2xl border border-[#F2E4E9] p-3 flex items-center gap-3 shadow-[0_2px_10px_rgba(90,61,70,0.03)]">
+            <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#FCF8FA] border border-[#F2E4E9] shrink-0">
+              ${renderFlowerImg(f.image_url, f.name)}
             </div>
-            <div class="flex flex-col gap-1.5 shrink-0">
-              <button onclick="openFlowerModal('${f.id}')" class="px-3 py-1 rounded-lg border border-borderline bg-white hover:bg-pinksoft text-[11px] font-semibold text-ink-600 transition">수정</button>
-              <button onclick="deleteFlower('${f.id}')" class="px-3 py-1 rounded-lg bg-pinksoft hover:bg-pinkmain text-[11px] font-semibold text-roseink transition">삭제</button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="px-1.5 py-0.5 rounded-md grade-${f.grade} text-[10px] font-bold">${f.grade}</span>
+                <span class="text-sm font-bold text-[#5A3D46] truncate">${escapeHtml(f.name)}</span>
+              </div>
+              <div class="text-xs text-[#8E6E78]">
+                ${(f.scores || []).sort((a,b)=>b-a).map(s => s + '점').join(', ')} · 보유 <strong>${ownersCount}명</strong>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openFlowerFormModal('${f.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] hover:bg-[#F6D5E0] text-xs font-semibold text-[#5A3D46]">수정</button>
+              <button onclick="deleteFlower('${f.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#FDF2F5] border border-[#F2E4E9] hover:bg-[#F6D5E0] text-xs font-semibold text-[#A84B6B]">삭제</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function openFlowerModal(flowerId = '') {
-      const isEdit = Boolean(flowerId);
-      document.getElementById('flower-modal-title').textContent = isEdit ? '꽃 정보 수정' : '새 꽃 등록';
-      document.getElementById('flower-id').value = flowerId || '';
-      if (isEdit) {
-        const f = state.flowers.find(x => x.id === flowerId);
-        if (!f) return;
-        document.getElementById('flower-name').value = f.name;
-        modalGrade = f.grade;
-        modalScores = [...(f.scores || [])];
-        modalImage = f.image || '';
+    function openFlowerFormModal(flowerId = null) {
+      const f = flowerId ? state.flowers.find(x => x.id === flowerId) : null;
+      document.getElementById('flowerFormTitle').textContent = f ? '꽃 정보 수정' : '새 꽃 추가';
+      document.getElementById('flowerFormId').value = f ? f.id : '';
+      document.getElementById('flowerFormName').value = f ? f.name : '';
+      document.getElementById('flowerFormImage').value = f ? (f.image_url || '') : '';
+      state.formGrade = f ? f.grade : 'UR';
+      state.formScores = f && Array.isArray(f.scores) && f.scores.length ? [...f.scores] : [30];
+      renderFlowerFormButtons();
+      document.getElementById('flowerFormModal').classList.remove('hidden');
+    }
+
+    function renderFlowerFormButtons() {
+      document.getElementById('flowerGradeButtons').innerHTML = GRADES.map(g => {
+        const active = state.formGrade === g;
+        return `<button type="button" onclick="state.formGrade='${g}'; renderFlowerFormButtons();" class="py-2 rounded-xl text-xs font-bold border transition-all ${active ? 'bg-[#F6D5E0] border-[#B86B86] text-[#5A3D46]' : 'bg-[#FCF8FA] border-[#F2E4E9] text-[#8E6E78]'}">${g}</button>`;
+      }).join('');
+
+      document.getElementById('flowerScoreButtons').innerHTML = SCORES.map(s => {
+        const active = state.formScores.includes(s);
+        return `<button type="button" onclick="toggleFormScore(${s})" class="py-2 rounded-xl text-xs font-bold border transition-all ${active ? 'bg-[#F6D5E0] border-[#B86B86] text-[#5A3D46]' : 'bg-[#FCF8FA] border-[#F2E4E9] text-[#8E6E78]'}">${s}점</button>`;
+      }).join('');
+    }
+
+    function toggleFormScore(s) {
+      if (state.formScores.includes(s)) {
+        if (state.formScores.length > 1) state.formScores = state.formScores.filter(x => x !== s);
       } else {
-        document.getElementById('flower-name').value = '';
-        modalGrade = 'UR';
-        modalScores = [30];
-        modalImage = '';
+        state.formScores.push(s);
       }
-      updateUploadPreview();
-      renderModalSelectors();
-      openModal('flower-modal');
+      renderFlowerFormButtons();
     }
 
-    function renderModalSelectors() {
-      document.getElementById('modal-grade-btns').innerHTML = GRADES.map(g =>
-        `<button type="button" onclick="modalGrade='${g}'; renderModalSelectors();" class="h-10 rounded-xl text-xs font-bold border transition ${
-          modalGrade === g ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-        }">${g}</button>`
-      ).join('');
-      document.getElementById('modal-score-btns').innerHTML = SCORES.map(s =>
-        `<button type="button" onclick="toggleModalScore(${s})" class="h-10 rounded-xl text-xs font-bold border transition ${
-          modalScores.includes(s) ? 'bg-pinkmain border-pinkhover text-roseink' : 'bg-white border-borderline text-ink-600 hover:bg-pinksoft'
-        }">${s}점</button>`
-      ).join('');
-    }
-
-    function toggleModalScore(s) {
-      if (modalScores.includes(s)) modalScores = modalScores.filter(x => x !== s);
-      else modalScores.push(s);
-      renderModalSelectors();
-    }
-
-    function updateUploadPreview() {
-      const empty = document.getElementById('upload-empty');
-      const prev = document.getElementById('upload-preview');
-      const img = document.getElementById('upload-preview-img');
-      if (modalImage) { img.src = modalImage; empty.classList.add('hidden'); prev.classList.remove('hidden'); }
-      else { img.src = ''; empty.classList.remove('hidden'); prev.classList.add('hidden'); }
-    }
-
-    function clearModalImage(e) {
-      e.stopPropagation();
-      modalImage = '';
-      document.getElementById('flower-file-input').value = '';
-      updateUploadPreview();
-    }
-
-    function readFileAsDataUrl(file) {
-      if (!file || !file.type.startsWith('image/')) return showToast('이미지 파일만 등록 가능합니다.');
-      const reader = new FileReader();
-      reader.onload = ev => { modalImage = ev.target.result; updateUploadPreview(); showToast('사진이 첨부되었습니다.'); };
-      reader.readAsDataURL(file);
-    }
-
-    function handleFileSelect(e) { if (e.target.files?.[0]) readFileAsDataUrl(e.target.files[0]); }
-    function handleDragOver(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('border-pinkhover', 'bg-pinksoft'); }
-    function handleDragLeave() { document.getElementById('dropzone').classList.remove('border-pinkhover', 'bg-pinksoft'); }
-    function handleDrop(e) { e.preventDefault(); handleDragLeave(); if (e.dataTransfer?.files?.[0]) readFileAsDataUrl(e.dataTransfer.files[0]); }
-
-    async function pasteFromClipboardBtn() {
-      try {
-        const items = await navigator.clipboard.read();
-        for (const item of items) {
-          const type = item.types.find(t => t.startsWith('image/'));
-          if (type) { readFileAsDataUrl(await item.getType(type)); return; }
-        }
-        showToast('복사된 이미지가 없습니다.');
-      } catch (e) { showToast('Ctrl+V 또는 Command+V를 눌러주세요.'); }
-    }
-
-    window.addEventListener('paste', e => {
-      if (document.getElementById('flower-modal').classList.contains('hidden')) return;
-      for (const item of (e.clipboardData?.items || [])) {
-        if (item.type.startsWith('image/')) { readFileAsDataUrl(item.getAsFile()); break; }
-      }
-    });
-
-    function saveFlower(e) {
+    async function saveFlowerForm(e) {
       e.preventDefault();
-      const id = document.getElementById('flower-id').value;
-      const name = document.getElementById('flower-name').value.trim();
-      if (!name || !modalScores.length) return showToast('이름과 점수를 입력해 주세요.');
+      const id = document.getElementById('flowerFormId').value || ('fl_' + Date.now());
+      const name = document.getElementById('flowerFormName').value.trim();
+      const image_url = document.getElementById('flowerFormImage').value.trim() || null;
+      if (!name) return;
 
-      if (id) {
-        const f = state.flowers.find(x => x.id === id);
-        if (f) { f.name = name; f.grade = modalGrade; f.scores = [...modalScores]; f.image = modalImage; }
-        showToast('꽃 정보 수정 완료');
-      } else {
-        state.flowers.unshift({ id: 'f_' + Date.now(), name, grade: modalGrade, scores: [...modalScores], image: modalImage, petal: '#ECC2D1' });
-        showToast('새 꽃 등록 완료');
-      }
-      saveState();
-      closeModal('flower-modal');
-      if (currentView === 'guildwar') renderGuildWar();
-      if (currentView === 'inventory') renderInventory();
-      if (currentView === 'flowers') renderFlowerDB();
+      const payload = { id, name, grade: state.formGrade, scores: state.formScores, image_url };
+      const { error } = await sb.from('flowers').upsert(payload, { onConflict: 'id' });
+      if (error) return showToast('저장 실패: ' + error.message, true);
+
+      closeModal('flowerFormModal');
+      showToast('꽃 정보가 저장되었어요!');
+      await loadAllData(false);
     }
 
-    function deleteFlower(flowerId) {
+    async function deleteFlower(flowerId) {
+      const f = state.flowers.find(x => x.id === flowerId);
+      if (!f) return;
+      const { error } = await sb.from('flowers').delete().eq('id', flowerId);
+      if (error) return showToast('삭제 실패: ' + error.message, true);
       state.flowers = state.flowers.filter(x => x.id !== flowerId);
-      Object.keys(state.memberFlowers).forEach(mid => {
-        state.memberFlowers[mid] = (state.memberFlowers[mid] || []).filter(id => id !== flowerId);
-      });
-      saveState();
-      renderFlowerDB();
-      showToast('삭제 완료');
+      state.memberFlowers = state.memberFlowers.filter(r => r.flower_id !== flowerId);
+      renderAll();
+      showToast(`'${f.name}' 삭제 완료`);
     }
 
-    // ==================== SCREEN 4: 백업 / 메뉴 ====================
-    function renderMenu() {
-      document.getElementById('menu-stat-members').textContent = state.members.length;
-      document.getElementById('menu-stat-flowers').textContent = state.flowers.length;
-      let totalLinks = 0;
-      Object.values(state.memberFlowers).forEach(arr => { totalLinks += (arr || []).length; });
-      document.getElementById('menu-stat-links').textContent = totalLinks;
+    // ==================== TAB 4: 길드원 명단 ====================
+    function renderMembersTab() {
+      const showRaw = document.getElementById('membersShowRawToggle').checked;
+      document.getElementById('membersCountBadge').textContent = `${state.members.length}명`;
 
-      document.getElementById('menu-member-list').innerHTML = state.members.map((m, idx) => {
-        const checkedIso = state.memberLastChecked?.[m.id];
-        const diffDays = checkedIso ? Math.floor((Date.now() - new Date(checkedIso).getTime()) / 86400000) : 99;
-        const needCheck = diffDays >= 5;
+      document.getElementById('membersGrid').innerHTML = state.members.map(m => {
+        const count = state.memberFlowers.filter(r => r.member_id === m.id).length;
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-appbg border border-borderline">
-            <button onclick="openNicknameModal(${idx})" class="text-left min-w-0 flex-1">
-              <div class="text-xs font-bold text-ink-900 truncate">${escapeHtml(m.display_name)}</div>
-              <div class="text-[10px] text-ink-400 truncate">${escapeHtml(m.raw_nickname)} · 보유 ${(state.memberFlowers[m.id] || []).length}종</div>
-            </button>
-            <button onclick="markMemberChecked('${m.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition shrink-0 ${
-              needCheck ? 'bg-pinkmain text-roseink hover:bg-pinkhover' : 'bg-white border border-borderline text-ink-600'
-            }">
-              ${needCheck ? '확인 필요' : `확인됨 (${diffDays}일 전)`}
-            </button>
+          <div class="bg-white rounded-2xl border border-[#F2E4E9] p-4 shadow-[0_2px_10px_rgba(90,61,70,0.03)] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-[#5A3D46] truncate">${escapeHtml(showRaw ? m.raw_nickname : m.display_name)}</div>
+              <div class="text-[11px] text-[#8E6E78] mt-0.5 truncate">
+                보유 <strong>${count}종</strong> · 확인 ${formatDateShort(m.last_checked_at)}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="state.regMemberId='${m.id}'; switchTab('register');" class="px-2.5 py-1.5 rounded-xl bg-[#F6D5E0]/70 hover:bg-[#F6D5E0] text-[11px] font-bold text-[#5A3D46]">등록</button>
+              <button onclick="openMemberFormModal('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#FCF8FA] border border-[#F2E4E9] text-[11px] font-semibold text-[#8E6E78]">수정</button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    function markMemberChecked(mid) {
-      if (!state.memberLastChecked) state.memberLastChecked = {};
-      state.memberLastChecked[mid] = new Date().toISOString();
-      saveState();
-      renderMenu();
-      showToast('확인 완료 처리되었습니다.');
+    function openMemberFormModal(memberId = null) {
+      const m = memberId ? state.members.find(x => x.id === memberId) : null;
+      document.getElementById('memberFormTitle').textContent = m ? '길드원 수정' : '길드원 추가';
+      document.getElementById('memberFormId').value = m ? m.id : '';
+      document.getElementById('memberFormRaw').value = m ? m.raw_nickname : '';
+      document.getElementById('memberFormDisplay').value = m ? m.display_name : '';
+      document.getElementById('memberFormModal').classList.remove('hidden');
     }
 
-    function openNicknameModal(idx = currentMemberIdx) {
-      const m = state.members[idx];
-      document.getElementById('edit-member-idx').value = idx;
-      document.getElementById('edit-raw-nick').textContent = m.raw_nickname;
-      document.getElementById('edit-display-nick').value = m.display_name;
-      openModal('nickname-modal');
-    }
-
-    function saveNickname(e) {
+    async function saveMemberForm(e) {
       e.preventDefault();
-      const idx = Number(document.getElementById('edit-member-idx').value);
-      const val = document.getElementById('edit-display-nick').value.trim();
-      if (!val) return;
-      state.members[idx].display_name = val;
-      saveState();
-      closeModal('nickname-modal');
-      if (currentView === 'inventory') renderInventory();
-      if (currentView === 'menu') renderMenu();
-      showToast('닉네임이 수정되었습니다.');
+      const id = document.getElementById('memberFormId').value || ('m_' + Date.now());
+      const raw_nickname = document.getElementById('memberFormRaw').value.trim();
+      const display_name = document.getElementById('memberFormDisplay').value.trim();
+      const existing = state.members.find(x => x.id === id);
+      const sort_order = existing ? existing.sort_order : state.members.length + 1;
+
+      const { error } = await sb.from('members').upsert({ id, raw_nickname, display_name, sort_order }, { onConflict: 'id' });
+      if (error) return showToast('저장 실패: ' + error.message, true);
+      closeModal('memberFormModal');
+      showToast('길드원 정보 저장 완료!');
+      await loadAllData(false);
     }
 
-    function csvEsc(v) {
-      const s = String(v ?? '');
-      return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    // ==================== MODAL HELPERS ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
     }
 
-    function exportCSV() {
-      const header = ['꽃이름', '등급', '점수', '보유자'];
-      const rows = state.flowers.map(f => [f.name, f.grade, (f.scores || []).join('|'), getOwners(f.id).map(m => m.display_name).join('|')].map(csvEsc).join(','));
-      const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `쉼표정원_백업_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV 내보내기 완료');
-    }
+    // ==================== TAB NAVIGATION & RENDER ALL ====================
+    const TAB_TITLES = {
+      guildwar: '길드전 꽃 리스트',
+      register: '보유 꽃 등록하기',
+      catalog: '꽃 도감 관리',
+      members: '길드원 명단'
+    };
 
-    function importCSV(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const lines = String(ev.target.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-        let added = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const [name, grade, scoreStr, ownersStr] = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-          if (!name) continue;
-          const cleanGrade = GRADES.includes(grade) ? grade : 'UR';
-          const scores = (scoreStr || '30').split(/[|/]/).map(Number).filter(n => !isNaN(n) && n > 0);
-          let f = state.flowers.find(x => x.name === name);
-          if (!f) { f = { id: 'f_csv_' + Date.now() + '_' + i, name, grade: cleanGrade, scores: scores.length ? scores : [30], image: '', petal: '#ECC2D1' }; state.flowers.push(f); }
-          if (ownersStr) {
-            ownersStr.split(/[|]/).map(s => s.trim()).filter(Boolean).forEach(on => {
-              const m = state.members.find(x => x.display_name === on || x.raw_nickname === on);
-              if (m) {
-                if (!state.memberFlowers[m.id]) state.memberFlowers[m.id] = [];
-                if (!state.memberFlowers[m.id].includes(f.id)) state.memberFlowers[m.id].push(f.id);
-              }
-            });
-          }
-          added++;
-        }
-        saveState();
-        renderMenu();
-        showToast(`${added}개 항목 가져오기 완료`);
-      };
-      reader.readAsText(file, 'utf-8');
-      e.target.value = '';
-    }
+    function switchTab(tabName) {
+      state.activeTab = tabName;
 
-    function copyTableForSheets() {
-      const header = ['꽃이름', '등급', '점수', '보유인원', '보유자'].join('\t');
-      const rows = state.flowers.map(f => {
-        const owners = getOwners(f.id).map(m => m.display_name);
-        return [f.name, f.grade, (f.scores || []).join('/'), owners.length, owners.join(', ')].join('\t');
+      // Show/hide panels
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
       });
-      const ta = document.createElement('textarea');
-      ta.value = [header, ...rows].join('\n');
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('복사 완료 (구글시트에 붙여넣기 하세요)');
+
+      // Update header title
+      const titleEl = document.getElementById('pageTitle');
+      if (titleEl && TAB_TITLES[tabName]) {
+        titleEl.textContent = TAB_TITLES[tabName];
+      }
+
+      // Update desktop sidebar nav buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm transition-all text-left ' +
+          (active
+            ? 'bg-[#F6D5E0] text-[#5A3D46] font-bold shadow-xs'
+            : 'text-[#8E6E78] font-medium hover:bg-[#FCF8FA] hover:text-[#5A3D46]');
+      });
+
+      // Update mobile bottom nav buttons
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = 'mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] transition-colors ' +
+          (active ? 'text-[#B86B86] font-bold' : 'text-[#8E6E78] font-medium');
+      });
+
+      renderAll();
     }
 
-    function resetToSampleData() {
-      state = buildSampleState();
-      saveState();
-      renderMenu();
-      showToast('샘플 데이터로 복원 완료');
+    function renderAll() {
+      renderGuildWar();
+      renderRegisterTab();
+      renderCatalogTab();
+      renderMembersTab();
+      if (!document.getElementById('ownerModal').classList.contains('hidden')) {
+        renderOwnerModalBody();
+      }
     }
 
-    // ==================== MODALS ====================
-    function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
-    function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
-    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
-
-    // Boot directly on Guild War Flower List
-    loadState();
-    switchView('guildwar');
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      switchTab('guildwar');
+      await loadAllData(true);
+      subscribeRealtime();
+    });
   </script>
 </body>
 </html>
